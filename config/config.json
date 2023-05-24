@@ -1,0 +1,14 @@
+{
+  "database": "sistutorias",
+  "username": "admin",
+  "passoword": "SA9dV1Sq3ejTB96MeB5Yuboi1vb2aVve",
+  "host": "dpg-chmet0aqoli40ek2mjmg-a.oregon-postgres.render.com",
+  "port": 5432,
+  "dialect": "postgres",
+  "dialectOptions": {
+    "ssl": {
+      "require": true,
+      "rejectUnauthorized": false
+    }
+  }
+}
