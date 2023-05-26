@@ -22,6 +22,11 @@ Backend para el proyecto de SISTutorías, desarrollado con NodeJS y Express, se 
 2. Instalar las dependencias con `npm install`
 3. La base de datos se encuentra en un contenedor en la nube para el desarrollo, por lo que no es necesario instalarla localmente
 
+***Las credenciales de la base de datos se encuentran dentro de la carpeta `config/config.json`, pueden utilizar cualquier cliente de PostgreSQL para conectarse a la base de datos**
+<br>
+
+***Los scripts de la base de datos se encuentran en la carpeta `database`, asegurense de actualizarlos para que coincidan con la base de datos que se encuentra en la nube**
+
 ## Ejecución
 1. Ejecutar el comando `npm run dev` para iniciar el servidor en modo desarrollo
 2. El servidor se ejecutará en el puerto 3001, puedes cambiarlo en el archivo .env si lo deseas
