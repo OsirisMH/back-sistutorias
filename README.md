@@ -1,4 +1,4 @@
-### BACKEND SISTUTORIAS
+# SISTutorias Backend API
 
 ## Descripción
 Backend para el proyecto de SISTutorías, desarrollado con NodeJS y Express, se utiliza una base de datos PostgreSQL alojada en un contenedor en la nube, la documentación de la API se encuentra en la ruta `/api-docs`
