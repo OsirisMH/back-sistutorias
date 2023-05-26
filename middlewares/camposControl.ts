@@ -1,7 +1,7 @@
 import { NextFunction, Response } from 'express';
 import format from 'date-fns/format';
 
-import { RequestWithSession } from '../interfaces/Session';
+import { RequestWithSession } from '../interfaces';
 
 /* eslint-disable no-restricted-syntax */
 const asignarPropiedades = async (objeto: any, propiedad: any, valor: any) => {

@@ -1,13 +1,17 @@
 import express, { Application } from 'express';
 import cors from 'cors';
 
+import sessionRoutes from '../routes/auth';
 import userRoutes from '../routes/usuario';
 
 import sequelize from '../database/connection';
+import { initModels } from './init-models';
+
 import { camposControl } from '../middlewares/camposControl';
 import { errorHandler } from '../middlewares/errorHandler';
-import { initModels } from './init-models';
-import { Environment } from '../interfaces/Enviroments';
+
+import { RequestWithSession, Environment } from '../interfaces';
+
 import logging from '../utils/logs';
 
 export const db = { ...initModels(sequelize) };
@@ -16,7 +20,8 @@ class Server {
   private app: Application;
   private port: string;
   private apiPaths = {
-    usuarios: '/api/v1/usuarios'
+    auth: '/api/v1/auth',
+    usuarios: '/api/v1/usuarios',
   }
   private env: Environment | string;
 
@@ -33,7 +38,7 @@ class Server {
   async dbConnection() {
     try {
       await sequelize.authenticate();
-      console.log('Base de datos levantada correctamente');
+      console.log('Sequelize ha establecido conexión con la base de datos correctamente!');
       logging(false, 'Conexión a base de datos', {});
     } catch (error: any) {
       logging(true, 'Conexión a base de datos', error);
@@ -51,6 +56,7 @@ class Server {
   }
 
   routes() {
+    this.app.use(this.apiPaths.auth, sessionRoutes);
     this.app.use(this.apiPaths.usuarios, userRoutes, camposControl);
 
     // MIDDLEWARE para cachar errores y generar el log
@@ -59,7 +65,7 @@ class Server {
 
   listen() {
     this.app.listen(this.port, () => {
-      console.log('Servidor corriendo en puerto ' + this.port);
+      console.log('Servidor corriendo en puerto: ' + this.port);
     })
   }
 
