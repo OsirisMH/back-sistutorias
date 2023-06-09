@@ -10,7 +10,7 @@ import { initModels } from './init-models';
 import { camposControl } from '../middlewares/camposControl';
 import { errorHandler } from '../middlewares/errorHandler';
 
-import { RequestWithSession, Environment } from '../interfaces';
+import { Environment } from '../interfaces';
 
 import logging from '../utils/logs';
 

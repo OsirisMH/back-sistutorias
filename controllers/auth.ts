@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import Sequelize from 'sequelize';
+import { Op } from 'sequelize';
 
 import { db } from '../models/Server';
 import { generarJWT } from '../utils/jwt';
@@ -8,12 +8,23 @@ import { RequestWithSession, IniciarSesionBody } from '../interfaces';
 
 export const iniciarSesion = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { correo, username, password } = req.body as IniciarSesionBody;
+    const { username, password } = req.body as IniciarSesionBody;
+    const correo = username;
+    const telefono = username;
 
     const usuarioBD = await db.Usuario.findOne({
       attributes: {
         exclude: ['usuarioRegistroId', 'fechaRegistro', 'usuarioModificacionId', 'fechaModificacion', 'activo', 'estatus'],
       },
+      include: [{
+        required: false,
+        model: db.Alumno,
+        as: 'alumnoAsesor',
+        attributes: ['correo'],
+        where: {
+          [Op.or]: [{ correo }, { telefono }],
+        },
+      }],
       where: {
         username,
         activo: true,
@@ -25,10 +36,13 @@ export const iniciarSesion = async (req: Request, res: Response, next: NextFunct
     if (usuarioBD && usuarioBD.password === password) {
       const { password, ...usuario } = usuarioBD;
       const token = generarJWT({ usuario });
-      return res.status(200).send({ ok: true, data: usuario, token });
+      return res.status(200).send({ ok: true, usuario, token });
     }
 
-    return res.status(404).send(CREDENCIALES_INVALIDAS);
+    return res.status(401).send({
+      ok: false,
+      mensaje: CREDENCIALES_INVALIDAS
+    });
   } catch (error: any) {
     res.locals.title = 'Inicio de sesión';
     res.locals.err = error;

@@ -11,6 +11,6 @@ import { loginSchema } from '../validators/auth';
 const router = Router();
 
 router.post('/iniciar-sesion', checkSchema(loginSchema), validarCampos, iniciarSesion);
-router.get('/validar', verificarToken, validarSesion);
+router.get('/validar-token', verificarToken, validarSesion);
 
 export default router;
