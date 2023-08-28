@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { Op } from 'sequelize';
+import bcrypt from 'bcrypt';
 
 import { db } from '../models/Server';
 import { generarJWT } from '../utils/jwt';
@@ -8,35 +9,64 @@ import { RequestWithSession, IniciarSesionBody } from '../interfaces';
 
 export const iniciarSesion = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { username, password } = req.body as IniciarSesionBody;
+    const { username, password = '' } = req.body as IniciarSesionBody;
     const correo = username;
     const telefono = username;
 
     const usuarioBD = await db.Usuario.findOne({
       attributes: {
-        exclude: ['usuarioRegistroId', 'fechaRegistro', 'usuarioModificacionId', 'fechaModificacion', 'activo', 'estatus'],
+        exclude: ['usuarioRegistroId', 'fechaRegistro', 'usuarioModificacionId', 'fechaModificacion', 'habilitado', 'borradoLogico'],
       },
-      include: [{
-        required: false,
-        model: db.Alumno,
-        as: 'alumnoAsesor',
-        attributes: ['correo'],
-        where: {
-          [Op.or]: [{ correo }, { telefono }],
+      include: [
+        {
+          required: false,
+          model: db.Asesor,
+          as: 'asesor',
+          attributes: ['id'],
+          where: { habilitado: true },
+          include: [{
+            required: false,
+            model: db.Alumno,
+            as: 'alumno',
+            attributes: ['id', 'correo', 'telefono'],
+            where: {
+              [Op.or]: [{ correo }, { telefono }],
+              habilitado: true,
+            },
+          }],
         },
-      }],
+        {
+          required: false,
+          model: db.Tutor,
+          as: 'tutor',
+          attributes: ['id'],
+          where: { habilitado: true },
+          include: [{
+            required: false,
+            model: db.Maestro,
+            as: 'maestro',
+            attributes: ['id', 'correo', 'telefono'],
+            where: {
+              [Op.or]: [{ correo }, { telefono }],
+              habilitado: true,
+            },
+          }],
+        },
+      ],
       where: {
         username,
-        activo: true,
-        estatus: true,
+        habilitado: true,
       },
-      raw: true,
     });
 
-    if (usuarioBD && usuarioBD.password === password) {
-      const { password, ...usuario } = usuarioBD;
-      const token = generarJWT({ usuario });
-      return res.status(200).send({ ok: true, usuario, token });
+    if (usuarioBD) {
+      const { password: usuarioPass, ...usuario } = usuarioBD.toJSON();
+      const isMatch = await bcrypt.compare(password, usuarioPass);
+
+      if (isMatch) {
+        const token = generarJWT({ usuario });
+        return res.status(200).send({ ok: true, usuario, token });
+      }
     }
 
     return res.status(401).send({

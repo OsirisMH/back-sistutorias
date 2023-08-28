@@ -1,6 +1,7 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
 import type { Alumno, AlumnoId } from './Alumno';
+import type { Maestro, MaestroId } from './Maestro';
 import type { Materia, MateriaId } from './Materia';
 import type { Usuario, UsuarioId } from './Usuario';
 
@@ -9,17 +10,19 @@ export interface CalificacionAttributes {
   valor: number;
   alumnoId: number;
   materiaId: number;
-  activo: boolean;
-  estatus: boolean;
+  maestroId: number;
+  tipoExamen: string;
+  habilitado: boolean;
   usuarioRegistroId: number;
-  fechaRegistro: Date;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 }
 
 export type CalificacionPk = "id";
 export type CalificacionId = Calificacion[CalificacionPk];
-export type CalificacionOptionalAttributes = "id" | "activo" | "estatus" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type CalificacionOptionalAttributes = "id" | "tipoExamen" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type CalificacionCreationAttributes = Optional<CalificacionAttributes, CalificacionOptionalAttributes>;
 
 export class Calificacion extends Model<CalificacionAttributes, CalificacionCreationAttributes> implements CalificacionAttributes {
@@ -27,18 +30,25 @@ export class Calificacion extends Model<CalificacionAttributes, CalificacionCrea
   valor!: number;
   alumnoId!: number;
   materiaId!: number;
-  activo!: boolean;
-  estatus!: boolean;
+  maestroId!: number;
+  tipoExamen!: string;
+  habilitado!: boolean;
   usuarioRegistroId!: number;
-  fechaRegistro!: Date;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 
   // Calificacion belongsTo Alumno via alumnoId
   alumno!: Alumno;
   getAlumno!: Sequelize.BelongsToGetAssociationMixin<Alumno>;
   setAlumno!: Sequelize.BelongsToSetAssociationMixin<Alumno, AlumnoId>;
   createAlumno!: Sequelize.BelongsToCreateAssociationMixin<Alumno>;
+  // Calificacion belongsTo Maestro via maestroId
+  maestro!: Maestro;
+  getMaestro!: Sequelize.BelongsToGetAssociationMixin<Maestro>;
+  setMaestro!: Sequelize.BelongsToSetAssociationMixin<Maestro, MaestroId>;
+  createMaestro!: Sequelize.BelongsToCreateAssociationMixin<Maestro>;
   // Calificacion belongsTo Materia via materiaId
   materium!: Materia;
   getMaterium!: Sequelize.BelongsToGetAssociationMixin<Materia>;
@@ -71,26 +81,36 @@ export class Calificacion extends Model<CalificacionAttributes, CalificacionCrea
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Alumno',
+        model: 'alumno',
         key: 'id'
       },
-      field: 'alumnoID'
+      field: 'alumno_id'
     },
     materiaId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Materia',
+        model: 'materia',
         key: 'id'
       },
-      field: 'materiaID'
+      field: 'materia_id'
     },
-    activo: {
-      type: DataTypes.BOOLEAN,
+    maestroId: {
+      type: DataTypes.INTEGER,
       allowNull: false,
-      defaultValue: true
+      references: {
+        model: 'maestro',
+        key: 'id'
+      },
+      field: 'maestro_id'
     },
-    estatus: {
+    tipoExamen: {
+      type: DataTypes.STRING(20),
+      allowNull: false,
+      defaultValue: "ORDINARIO",
+      field: 'tipo_examen'
+    },
+    habilitado: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true
@@ -99,37 +119,48 @@ export class Calificacion extends Model<CalificacionAttributes, CalificacionCrea
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
     }
   }, {
     sequelize,
-    tableName: 'Calificacion',
+    tableName: 'calificacion',
     schema: 'administracion',
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "Calificacion_pkey",
+        name: "calificacion_pkey",
         unique: true,
         fields: [
           { name: "id" },

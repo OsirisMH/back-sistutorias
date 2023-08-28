@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
-import logging from '../utils/logs';
 import { ERROR_INTERNO } from '../config/mensajes';
+import { log } from '../utils/logger';
 
 interface InternErrorResponse {
   ok: boolean;
@@ -16,10 +16,10 @@ export const errorHandler = (req: Request, res: Response, next: NextFunction) =>
   const { method, path } = req;
   const isError = [500, 501].includes(statusCode);
 
-  logging(isError, `${title || 'Desconocido'} - ${path} - ${method}`, err?.toString() || '');
-
+  log(isError, `${title || 'Desconocido'} - ${path} - ${method}`, err?.toString() || '');
+  
   if (process.env.NODE_ENV === 'development') {
-    console.log({ title, statusCode, method, path, err });
+    logger.error(err);
     errorObj.mensaje = `Ha ocurrido un error en: ${title || 'Desconocido'} - ${path} - ${method}`;
     errorObj.error = err?.toString() || ERROR_INTERNO;
   } else {

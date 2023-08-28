@@ -1,39 +1,39 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
 import type { Alumno, AlumnoId } from './Alumno';
-import type { AsesorAlumno, AsesorAlumnoId } from './AsesorAlumno';
-import type { AsesorMaestro, AsesorMaestroId } from './AsesorMaestro';
+import type { Asesor, AsesorCreationAttributes, AsesorId } from './Asesor';
+import type { Aula, AulaId } from './Aula';
 import type { Calificacion, CalificacionId } from './Calificacion';
 import type { Carrera, CarreraId } from './Carrera';
 import type { DetalleAlumno, DetalleAlumnoId } from './DetalleAlumno';
-import type { Grupo, GrupoId } from './Grupo';
+import type { GrupoAcademico, GrupoAcademicoId } from './GrupoAcademico';
 import type { Maestro, MaestroId } from './Maestro';
 import type { Materia, MateriaId } from './Materia';
-import type { MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId } from './MateriaAsesoradaAlumno';
-import type { MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId } from './MateriaAsesoradaMaestro';
+import type { MateriaAsesorada, MateriaAsesoradaId } from './MateriaAsesorada';
+import type { MateriaMaestro, MateriaMaestroId } from './MateriaMaestro';
 import type { ModuloSistema, ModuloSistemaId } from './ModuloSistema';
 import type { Perfil, PerfilId } from './Perfil';
 import type { PermisoModulo, PermisoModuloId } from './PermisoModulo';
-import type { Tutor, TutorId } from './Tutor';
+import type { Tutor, TutorCreationAttributes, TutorId } from './Tutor';
+import type { TutorGrupo, TutorGrupoId } from './TutorGrupo';
 
 export interface UsuarioAttributes {
   id: number;
   username: string;
   password: string;
   perfilId: number;
-  activo: boolean;
-  estatus: boolean;
-  usuarioRegistroId: number;
-  fechaRegistro: Date;
+  fotoUrl?: string;
+  habilitado: boolean;
+  borradoLogico?: Date;
+  usuarioRegistroId?: number;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
-  alumnoAsesorId?: number;
-  maestroAsesorId?: number;
 }
 
 export type UsuarioPk = "id";
 export type UsuarioId = Usuario[UsuarioPk];
-export type UsuarioOptionalAttributes = "id" | "activo" | "estatus" | "usuarioRegistroId" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion" | "alumnoAsesorId" | "maestroAsesorId";
+export type UsuarioOptionalAttributes = "id" | "fotoUrl" | "habilitado" | "borradoLogico" | "usuarioRegistroId" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion";
 export type UsuarioCreationAttributes = Optional<UsuarioAttributes, UsuarioOptionalAttributes>;
 
 export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes> implements UsuarioAttributes {
@@ -41,30 +41,19 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   username!: string;
   password!: string;
   perfilId!: number;
-  activo!: boolean;
-  estatus!: boolean;
-  usuarioRegistroId!: number;
-  fechaRegistro!: Date;
+  fotoUrl?: string;
+  habilitado!: boolean;
+  borradoLogico?: Date;
+  usuarioRegistroId?: number;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
-  alumnoAsesorId?: number;
-  maestroAsesorId?: number;
 
-  // Usuario belongsTo Alumno via alumnoAsesorId
-  alumnoAsesor!: Alumno;
-  getAlumnoAsesor!: Sequelize.BelongsToGetAssociationMixin<Alumno>;
-  setAlumnoAsesor!: Sequelize.BelongsToSetAssociationMixin<Alumno, AlumnoId>;
-  createAlumnoAsesor!: Sequelize.BelongsToCreateAssociationMixin<Alumno>;
-  // Usuario belongsTo Maestro via maestroAsesorId
-  maestroAsesor!: Maestro;
-  getMaestroAsesor!: Sequelize.BelongsToGetAssociationMixin<Maestro>;
-  setMaestroAsesor!: Sequelize.BelongsToSetAssociationMixin<Maestro, MaestroId>;
-  createMaestroAsesor!: Sequelize.BelongsToCreateAssociationMixin<Maestro>;
   // Usuario belongsTo Perfil via perfilId
-  perfil!: Perfil;
-  getPerfil!: Sequelize.BelongsToGetAssociationMixin<Perfil>;
-  setPerfil!: Sequelize.BelongsToSetAssociationMixin<Perfil, PerfilId>;
-  createPerfil!: Sequelize.BelongsToCreateAssociationMixin<Perfil>;
+  perfilPerfil!: Perfil;
+  getPerfilPerfil!: Sequelize.BelongsToGetAssociationMixin<Perfil>;
+  setPerfilPerfil!: Sequelize.BelongsToSetAssociationMixin<Perfil, PerfilId>;
+  createPerfilPerfil!: Sequelize.BelongsToCreateAssociationMixin<Perfil>;
   // Usuario hasMany Alumno via usuarioModificacionId
   alumnos!: Alumno[];
   getAlumnos!: Sequelize.HasManyGetAssociationsMixin<Alumno>;
@@ -89,54 +78,59 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   hasUsuarioRegistroAlumno!: Sequelize.HasManyHasAssociationMixin<Alumno, AlumnoId>;
   hasUsuarioRegistroAlumnos!: Sequelize.HasManyHasAssociationsMixin<Alumno, AlumnoId>;
   countUsuarioRegistroAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany AsesorAlumno via usuarioModificacionId
-  asesorAlumnos!: AsesorAlumno[];
-  getAsesorAlumnos!: Sequelize.HasManyGetAssociationsMixin<AsesorAlumno>;
-  setAsesorAlumnos!: Sequelize.HasManySetAssociationsMixin<AsesorAlumno, AsesorAlumnoId>;
-  addAsesorAlumno!: Sequelize.HasManyAddAssociationMixin<AsesorAlumno, AsesorAlumnoId>;
-  addAsesorAlumnos!: Sequelize.HasManyAddAssociationsMixin<AsesorAlumno, AsesorAlumnoId>;
-  createAsesorAlumno!: Sequelize.HasManyCreateAssociationMixin<AsesorAlumno>;
-  removeAsesorAlumno!: Sequelize.HasManyRemoveAssociationMixin<AsesorAlumno, AsesorAlumnoId>;
-  removeAsesorAlumnos!: Sequelize.HasManyRemoveAssociationsMixin<AsesorAlumno, AsesorAlumnoId>;
-  hasAsesorAlumno!: Sequelize.HasManyHasAssociationMixin<AsesorAlumno, AsesorAlumnoId>;
-  hasAsesorAlumnos!: Sequelize.HasManyHasAssociationsMixin<AsesorAlumno, AsesorAlumnoId>;
-  countAsesorAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany AsesorAlumno via usuarioRegistroId
-  usuarioRegistroAsesorAlumnos!: AsesorAlumno[];
-  getUsuarioRegistroAsesorAlumnos!: Sequelize.HasManyGetAssociationsMixin<AsesorAlumno>;
-  setUsuarioRegistroAsesorAlumnos!: Sequelize.HasManySetAssociationsMixin<AsesorAlumno, AsesorAlumnoId>;
-  addUsuarioRegistroAsesorAlumno!: Sequelize.HasManyAddAssociationMixin<AsesorAlumno, AsesorAlumnoId>;
-  addUsuarioRegistroAsesorAlumnos!: Sequelize.HasManyAddAssociationsMixin<AsesorAlumno, AsesorAlumnoId>;
-  createUsuarioRegistroAsesorAlumno!: Sequelize.HasManyCreateAssociationMixin<AsesorAlumno>;
-  removeUsuarioRegistroAsesorAlumno!: Sequelize.HasManyRemoveAssociationMixin<AsesorAlumno, AsesorAlumnoId>;
-  removeUsuarioRegistroAsesorAlumnos!: Sequelize.HasManyRemoveAssociationsMixin<AsesorAlumno, AsesorAlumnoId>;
-  hasUsuarioRegistroAsesorAlumno!: Sequelize.HasManyHasAssociationMixin<AsesorAlumno, AsesorAlumnoId>;
-  hasUsuarioRegistroAsesorAlumnos!: Sequelize.HasManyHasAssociationsMixin<AsesorAlumno, AsesorAlumnoId>;
-  countUsuarioRegistroAsesorAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany AsesorMaestro via usuarioModificacionId
-  asesorMaestros!: AsesorMaestro[];
-  getAsesorMaestros!: Sequelize.HasManyGetAssociationsMixin<AsesorMaestro>;
-  setAsesorMaestros!: Sequelize.HasManySetAssociationsMixin<AsesorMaestro, AsesorMaestroId>;
-  addAsesorMaestro!: Sequelize.HasManyAddAssociationMixin<AsesorMaestro, AsesorMaestroId>;
-  addAsesorMaestros!: Sequelize.HasManyAddAssociationsMixin<AsesorMaestro, AsesorMaestroId>;
-  createAsesorMaestro!: Sequelize.HasManyCreateAssociationMixin<AsesorMaestro>;
-  removeAsesorMaestro!: Sequelize.HasManyRemoveAssociationMixin<AsesorMaestro, AsesorMaestroId>;
-  removeAsesorMaestros!: Sequelize.HasManyRemoveAssociationsMixin<AsesorMaestro, AsesorMaestroId>;
-  hasAsesorMaestro!: Sequelize.HasManyHasAssociationMixin<AsesorMaestro, AsesorMaestroId>;
-  hasAsesorMaestros!: Sequelize.HasManyHasAssociationsMixin<AsesorMaestro, AsesorMaestroId>;
-  countAsesorMaestros!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany AsesorMaestro via usuarioRegistroId
-  usuarioRegistroAsesorMaestros!: AsesorMaestro[];
-  getUsuarioRegistroAsesorMaestros!: Sequelize.HasManyGetAssociationsMixin<AsesorMaestro>;
-  setUsuarioRegistroAsesorMaestros!: Sequelize.HasManySetAssociationsMixin<AsesorMaestro, AsesorMaestroId>;
-  addUsuarioRegistroAsesorMaestro!: Sequelize.HasManyAddAssociationMixin<AsesorMaestro, AsesorMaestroId>;
-  addUsuarioRegistroAsesorMaestros!: Sequelize.HasManyAddAssociationsMixin<AsesorMaestro, AsesorMaestroId>;
-  createUsuarioRegistroAsesorMaestro!: Sequelize.HasManyCreateAssociationMixin<AsesorMaestro>;
-  removeUsuarioRegistroAsesorMaestro!: Sequelize.HasManyRemoveAssociationMixin<AsesorMaestro, AsesorMaestroId>;
-  removeUsuarioRegistroAsesorMaestros!: Sequelize.HasManyRemoveAssociationsMixin<AsesorMaestro, AsesorMaestroId>;
-  hasUsuarioRegistroAsesorMaestro!: Sequelize.HasManyHasAssociationMixin<AsesorMaestro, AsesorMaestroId>;
-  hasUsuarioRegistroAsesorMaestros!: Sequelize.HasManyHasAssociationsMixin<AsesorMaestro, AsesorMaestroId>;
-  countUsuarioRegistroAsesorMaestros!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasOne Asesor via id
+  asesor!: Asesor;
+  getAsesor!: Sequelize.HasOneGetAssociationMixin<Asesor>;
+  setAsesor!: Sequelize.HasOneSetAssociationMixin<Asesor, AsesorId>;
+  createAsesor!: Sequelize.HasOneCreateAssociationMixin<Asesor>;
+  // Usuario hasMany Asesor via usuarioModificacionId
+  usuarioModificacionAsesors!: Asesor[];
+  getUsuarioModificacionAsesors!: Sequelize.HasManyGetAssociationsMixin<Asesor>;
+  setUsuarioModificacionAsesors!: Sequelize.HasManySetAssociationsMixin<Asesor, AsesorId>;
+  addUsuarioModificacionAsesor!: Sequelize.HasManyAddAssociationMixin<Asesor, AsesorId>;
+  addUsuarioModificacionAsesors!: Sequelize.HasManyAddAssociationsMixin<Asesor, AsesorId>;
+  createUsuarioModificacionAsesor!: Sequelize.HasManyCreateAssociationMixin<Asesor>;
+  removeUsuarioModificacionAsesor!: Sequelize.HasManyRemoveAssociationMixin<Asesor, AsesorId>;
+  removeUsuarioModificacionAsesors!: Sequelize.HasManyRemoveAssociationsMixin<Asesor, AsesorId>;
+  hasUsuarioModificacionAsesor!: Sequelize.HasManyHasAssociationMixin<Asesor, AsesorId>;
+  hasUsuarioModificacionAsesors!: Sequelize.HasManyHasAssociationsMixin<Asesor, AsesorId>;
+  countUsuarioModificacionAsesors!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany Asesor via usuarioRegistroId
+  usuarioRegistroAsesors!: Asesor[];
+  getUsuarioRegistroAsesors!: Sequelize.HasManyGetAssociationsMixin<Asesor>;
+  setUsuarioRegistroAsesors!: Sequelize.HasManySetAssociationsMixin<Asesor, AsesorId>;
+  addUsuarioRegistroAsesor!: Sequelize.HasManyAddAssociationMixin<Asesor, AsesorId>;
+  addUsuarioRegistroAsesors!: Sequelize.HasManyAddAssociationsMixin<Asesor, AsesorId>;
+  createUsuarioRegistroAsesor!: Sequelize.HasManyCreateAssociationMixin<Asesor>;
+  removeUsuarioRegistroAsesor!: Sequelize.HasManyRemoveAssociationMixin<Asesor, AsesorId>;
+  removeUsuarioRegistroAsesors!: Sequelize.HasManyRemoveAssociationsMixin<Asesor, AsesorId>;
+  hasUsuarioRegistroAsesor!: Sequelize.HasManyHasAssociationMixin<Asesor, AsesorId>;
+  hasUsuarioRegistroAsesors!: Sequelize.HasManyHasAssociationsMixin<Asesor, AsesorId>;
+  countUsuarioRegistroAsesors!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany Aula via usuarioModificacionId
+  aulas!: Aula[];
+  getAulas!: Sequelize.HasManyGetAssociationsMixin<Aula>;
+  setAulas!: Sequelize.HasManySetAssociationsMixin<Aula, AulaId>;
+  addAula!: Sequelize.HasManyAddAssociationMixin<Aula, AulaId>;
+  addAulas!: Sequelize.HasManyAddAssociationsMixin<Aula, AulaId>;
+  createAula!: Sequelize.HasManyCreateAssociationMixin<Aula>;
+  removeAula!: Sequelize.HasManyRemoveAssociationMixin<Aula, AulaId>;
+  removeAulas!: Sequelize.HasManyRemoveAssociationsMixin<Aula, AulaId>;
+  hasAula!: Sequelize.HasManyHasAssociationMixin<Aula, AulaId>;
+  hasAulas!: Sequelize.HasManyHasAssociationsMixin<Aula, AulaId>;
+  countAulas!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany Aula via usuarioRegistroId
+  usuarioRegistroAulas!: Aula[];
+  getUsuarioRegistroAulas!: Sequelize.HasManyGetAssociationsMixin<Aula>;
+  setUsuarioRegistroAulas!: Sequelize.HasManySetAssociationsMixin<Aula, AulaId>;
+  addUsuarioRegistroAula!: Sequelize.HasManyAddAssociationMixin<Aula, AulaId>;
+  addUsuarioRegistroAulas!: Sequelize.HasManyAddAssociationsMixin<Aula, AulaId>;
+  createUsuarioRegistroAula!: Sequelize.HasManyCreateAssociationMixin<Aula>;
+  removeUsuarioRegistroAula!: Sequelize.HasManyRemoveAssociationMixin<Aula, AulaId>;
+  removeUsuarioRegistroAulas!: Sequelize.HasManyRemoveAssociationsMixin<Aula, AulaId>;
+  hasUsuarioRegistroAula!: Sequelize.HasManyHasAssociationMixin<Aula, AulaId>;
+  hasUsuarioRegistroAulas!: Sequelize.HasManyHasAssociationsMixin<Aula, AulaId>;
+  countUsuarioRegistroAulas!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario hasMany Calificacion via usuarioModificacionId
   calificacions!: Calificacion[];
   getCalificacions!: Sequelize.HasManyGetAssociationsMixin<Calificacion>;
@@ -209,30 +203,30 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   hasUsuarioRegistroDetalleAlumno!: Sequelize.HasManyHasAssociationMixin<DetalleAlumno, DetalleAlumnoId>;
   hasUsuarioRegistroDetalleAlumnos!: Sequelize.HasManyHasAssociationsMixin<DetalleAlumno, DetalleAlumnoId>;
   countUsuarioRegistroDetalleAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany Grupo via usuarioModificacionId
-  grupos!: Grupo[];
-  getGrupos!: Sequelize.HasManyGetAssociationsMixin<Grupo>;
-  setGrupos!: Sequelize.HasManySetAssociationsMixin<Grupo, GrupoId>;
-  addGrupo!: Sequelize.HasManyAddAssociationMixin<Grupo, GrupoId>;
-  addGrupos!: Sequelize.HasManyAddAssociationsMixin<Grupo, GrupoId>;
-  createGrupo!: Sequelize.HasManyCreateAssociationMixin<Grupo>;
-  removeGrupo!: Sequelize.HasManyRemoveAssociationMixin<Grupo, GrupoId>;
-  removeGrupos!: Sequelize.HasManyRemoveAssociationsMixin<Grupo, GrupoId>;
-  hasGrupo!: Sequelize.HasManyHasAssociationMixin<Grupo, GrupoId>;
-  hasGrupos!: Sequelize.HasManyHasAssociationsMixin<Grupo, GrupoId>;
-  countGrupos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany Grupo via usuarioRegistroId
-  usuarioRegistroGrupos!: Grupo[];
-  getUsuarioRegistroGrupos!: Sequelize.HasManyGetAssociationsMixin<Grupo>;
-  setUsuarioRegistroGrupos!: Sequelize.HasManySetAssociationsMixin<Grupo, GrupoId>;
-  addUsuarioRegistroGrupo!: Sequelize.HasManyAddAssociationMixin<Grupo, GrupoId>;
-  addUsuarioRegistroGrupos!: Sequelize.HasManyAddAssociationsMixin<Grupo, GrupoId>;
-  createUsuarioRegistroGrupo!: Sequelize.HasManyCreateAssociationMixin<Grupo>;
-  removeUsuarioRegistroGrupo!: Sequelize.HasManyRemoveAssociationMixin<Grupo, GrupoId>;
-  removeUsuarioRegistroGrupos!: Sequelize.HasManyRemoveAssociationsMixin<Grupo, GrupoId>;
-  hasUsuarioRegistroGrupo!: Sequelize.HasManyHasAssociationMixin<Grupo, GrupoId>;
-  hasUsuarioRegistroGrupos!: Sequelize.HasManyHasAssociationsMixin<Grupo, GrupoId>;
-  countUsuarioRegistroGrupos!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany GrupoAcademico via usuarioModificacionId
+  grupoAcademicos!: GrupoAcademico[];
+  getGrupoAcademicos!: Sequelize.HasManyGetAssociationsMixin<GrupoAcademico>;
+  setGrupoAcademicos!: Sequelize.HasManySetAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  addGrupoAcademico!: Sequelize.HasManyAddAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  addGrupoAcademicos!: Sequelize.HasManyAddAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  createGrupoAcademico!: Sequelize.HasManyCreateAssociationMixin<GrupoAcademico>;
+  removeGrupoAcademico!: Sequelize.HasManyRemoveAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  removeGrupoAcademicos!: Sequelize.HasManyRemoveAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  hasGrupoAcademico!: Sequelize.HasManyHasAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  hasGrupoAcademicos!: Sequelize.HasManyHasAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  countGrupoAcademicos!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany GrupoAcademico via usuarioRegistroId
+  usuarioRegistroGrupoAcademicos!: GrupoAcademico[];
+  getUsuarioRegistroGrupoAcademicos!: Sequelize.HasManyGetAssociationsMixin<GrupoAcademico>;
+  setUsuarioRegistroGrupoAcademicos!: Sequelize.HasManySetAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  addUsuarioRegistroGrupoAcademico!: Sequelize.HasManyAddAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  addUsuarioRegistroGrupoAcademicos!: Sequelize.HasManyAddAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  createUsuarioRegistroGrupoAcademico!: Sequelize.HasManyCreateAssociationMixin<GrupoAcademico>;
+  removeUsuarioRegistroGrupoAcademico!: Sequelize.HasManyRemoveAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  removeUsuarioRegistroGrupoAcademicos!: Sequelize.HasManyRemoveAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  hasUsuarioRegistroGrupoAcademico!: Sequelize.HasManyHasAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  hasUsuarioRegistroGrupoAcademicos!: Sequelize.HasManyHasAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  countUsuarioRegistroGrupoAcademicos!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario hasMany Maestro via usuarioModificacionId
   maestros!: Maestro[];
   getMaestros!: Sequelize.HasManyGetAssociationsMixin<Maestro>;
@@ -281,54 +275,54 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   hasUsuarioRegistroMaterium!: Sequelize.HasManyHasAssociationMixin<Materia, MateriaId>;
   hasUsuarioRegistroMateria!: Sequelize.HasManyHasAssociationsMixin<Materia, MateriaId>;
   countUsuarioRegistroMateria!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany MateriaAsesoradaAlumno via usuarioModificacionId
-  materiaAsesoradaAlumnos!: MateriaAsesoradaAlumno[];
-  getMateriaAsesoradaAlumnos!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesoradaAlumno>;
-  setMateriaAsesoradaAlumnos!: Sequelize.HasManySetAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  addMateriaAsesoradaAlumno!: Sequelize.HasManyAddAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  addMateriaAsesoradaAlumnos!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  createMateriaAsesoradaAlumno!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesoradaAlumno>;
-  removeMateriaAsesoradaAlumno!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  removeMateriaAsesoradaAlumnos!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  hasMateriaAsesoradaAlumno!: Sequelize.HasManyHasAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  hasMateriaAsesoradaAlumnos!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  countMateriaAsesoradaAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany MateriaAsesoradaAlumno via usuarioRegistroId
-  usuarioRegistroMateriaAsesoradaAlumnos!: MateriaAsesoradaAlumno[];
-  getUsuarioRegistroMateriaAsesoradaAlumnos!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesoradaAlumno>;
-  setUsuarioRegistroMateriaAsesoradaAlumnos!: Sequelize.HasManySetAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  addUsuarioRegistroMateriaAsesoradaAlumno!: Sequelize.HasManyAddAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  addUsuarioRegistroMateriaAsesoradaAlumnos!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  createUsuarioRegistroMateriaAsesoradaAlumno!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesoradaAlumno>;
-  removeUsuarioRegistroMateriaAsesoradaAlumno!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  removeUsuarioRegistroMateriaAsesoradaAlumnos!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  hasUsuarioRegistroMateriaAsesoradaAlumno!: Sequelize.HasManyHasAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  hasUsuarioRegistroMateriaAsesoradaAlumnos!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  countUsuarioRegistroMateriaAsesoradaAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany MateriaAsesoradaMaestro via usuarioModificacionId
-  materiaAsesoradaMaestros!: MateriaAsesoradaMaestro[];
-  getMateriaAsesoradaMaestros!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesoradaMaestro>;
-  setMateriaAsesoradaMaestros!: Sequelize.HasManySetAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  addMateriaAsesoradaMaestro!: Sequelize.HasManyAddAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  addMateriaAsesoradaMaestros!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  createMateriaAsesoradaMaestro!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesoradaMaestro>;
-  removeMateriaAsesoradaMaestro!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  removeMateriaAsesoradaMaestros!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  hasMateriaAsesoradaMaestro!: Sequelize.HasManyHasAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  hasMateriaAsesoradaMaestros!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  countMateriaAsesoradaMaestros!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany MateriaAsesoradaMaestro via usuarioRegistroId
-  usuarioRegistroMateriaAsesoradaMaestros!: MateriaAsesoradaMaestro[];
-  getUsuarioRegistroMateriaAsesoradaMaestros!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesoradaMaestro>;
-  setUsuarioRegistroMateriaAsesoradaMaestros!: Sequelize.HasManySetAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  addUsuarioRegistroMateriaAsesoradaMaestro!: Sequelize.HasManyAddAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  addUsuarioRegistroMateriaAsesoradaMaestros!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  createUsuarioRegistroMateriaAsesoradaMaestro!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesoradaMaestro>;
-  removeUsuarioRegistroMateriaAsesoradaMaestro!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  removeUsuarioRegistroMateriaAsesoradaMaestros!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  hasUsuarioRegistroMateriaAsesoradaMaestro!: Sequelize.HasManyHasAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  hasUsuarioRegistroMateriaAsesoradaMaestros!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  countUsuarioRegistroMateriaAsesoradaMaestros!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany MateriaAsesorada via usuarioModificacionId
+  materiaAsesoradas!: MateriaAsesorada[];
+  getMateriaAsesoradas!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesorada>;
+  setMateriaAsesoradas!: Sequelize.HasManySetAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  addMateriaAsesorada!: Sequelize.HasManyAddAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  addMateriaAsesoradas!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  createMateriaAsesorada!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesorada>;
+  removeMateriaAsesorada!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  removeMateriaAsesoradas!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  hasMateriaAsesorada!: Sequelize.HasManyHasAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  hasMateriaAsesoradas!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  countMateriaAsesoradas!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany MateriaAsesorada via usuarioRegistroId
+  usuarioRegistroMateriaAsesoradas!: MateriaAsesorada[];
+  getUsuarioRegistroMateriaAsesoradas!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesorada>;
+  setUsuarioRegistroMateriaAsesoradas!: Sequelize.HasManySetAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  addUsuarioRegistroMateriaAsesorada!: Sequelize.HasManyAddAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  addUsuarioRegistroMateriaAsesoradas!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  createUsuarioRegistroMateriaAsesorada!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesorada>;
+  removeUsuarioRegistroMateriaAsesorada!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  removeUsuarioRegistroMateriaAsesoradas!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  hasUsuarioRegistroMateriaAsesorada!: Sequelize.HasManyHasAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  hasUsuarioRegistroMateriaAsesoradas!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  countUsuarioRegistroMateriaAsesoradas!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany MateriaMaestro via usuarioModificacionId
+  materiaMaestros!: MateriaMaestro[];
+  getMateriaMaestros!: Sequelize.HasManyGetAssociationsMixin<MateriaMaestro>;
+  setMateriaMaestros!: Sequelize.HasManySetAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  addMateriaMaestro!: Sequelize.HasManyAddAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  addMateriaMaestros!: Sequelize.HasManyAddAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  createMateriaMaestro!: Sequelize.HasManyCreateAssociationMixin<MateriaMaestro>;
+  removeMateriaMaestro!: Sequelize.HasManyRemoveAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  removeMateriaMaestros!: Sequelize.HasManyRemoveAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  hasMateriaMaestro!: Sequelize.HasManyHasAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  hasMateriaMaestros!: Sequelize.HasManyHasAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  countMateriaMaestros!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany MateriaMaestro via usuarioRegistroId
+  usuarioRegistroMateriaMaestros!: MateriaMaestro[];
+  getUsuarioRegistroMateriaMaestros!: Sequelize.HasManyGetAssociationsMixin<MateriaMaestro>;
+  setUsuarioRegistroMateriaMaestros!: Sequelize.HasManySetAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  addUsuarioRegistroMateriaMaestro!: Sequelize.HasManyAddAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  addUsuarioRegistroMateriaMaestros!: Sequelize.HasManyAddAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  createUsuarioRegistroMateriaMaestro!: Sequelize.HasManyCreateAssociationMixin<MateriaMaestro>;
+  removeUsuarioRegistroMateriaMaestro!: Sequelize.HasManyRemoveAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  removeUsuarioRegistroMateriaMaestros!: Sequelize.HasManyRemoveAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  hasUsuarioRegistroMateriaMaestro!: Sequelize.HasManyHasAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  hasUsuarioRegistroMateriaMaestros!: Sequelize.HasManyHasAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  countUsuarioRegistroMateriaMaestros!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario hasMany ModuloSistema via usuarioModificacionId
   moduloSistemas!: ModuloSistema[];
   getModuloSistemas!: Sequelize.HasManyGetAssociationsMixin<ModuloSistema>;
@@ -359,7 +353,7 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   setPerfils!: Sequelize.HasManySetAssociationsMixin<Perfil, PerfilId>;
   addPerfil!: Sequelize.HasManyAddAssociationMixin<Perfil, PerfilId>;
   addPerfils!: Sequelize.HasManyAddAssociationsMixin<Perfil, PerfilId>;
-  createPerfiles!: Sequelize.HasManyCreateAssociationMixin<Perfil>;
+  createPerfil!: Sequelize.HasManyCreateAssociationMixin<Perfil>;
   removePerfil!: Sequelize.HasManyRemoveAssociationMixin<Perfil, PerfilId>;
   removePerfils!: Sequelize.HasManyRemoveAssociationsMixin<Perfil, PerfilId>;
   hasPerfil!: Sequelize.HasManyHasAssociationMixin<Perfil, PerfilId>;
@@ -401,18 +395,23 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   hasUsuarioRegistroPermisoModulo!: Sequelize.HasManyHasAssociationMixin<PermisoModulo, PermisoModuloId>;
   hasUsuarioRegistroPermisoModulos!: Sequelize.HasManyHasAssociationsMixin<PermisoModulo, PermisoModuloId>;
   countUsuarioRegistroPermisoModulos!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasOne Tutor via id
+  tutor!: Tutor;
+  getTutor!: Sequelize.HasOneGetAssociationMixin<Tutor>;
+  setTutor!: Sequelize.HasOneSetAssociationMixin<Tutor, TutorId>;
+  createTutor!: Sequelize.HasOneCreateAssociationMixin<Tutor>;
   // Usuario hasMany Tutor via usuarioModificacionId
-  tutors!: Tutor[];
-  getTutors!: Sequelize.HasManyGetAssociationsMixin<Tutor>;
-  setTutors!: Sequelize.HasManySetAssociationsMixin<Tutor, TutorId>;
-  addTutor!: Sequelize.HasManyAddAssociationMixin<Tutor, TutorId>;
-  addTutors!: Sequelize.HasManyAddAssociationsMixin<Tutor, TutorId>;
-  createTutor!: Sequelize.HasManyCreateAssociationMixin<Tutor>;
-  removeTutor!: Sequelize.HasManyRemoveAssociationMixin<Tutor, TutorId>;
-  removeTutors!: Sequelize.HasManyRemoveAssociationsMixin<Tutor, TutorId>;
-  hasTutor!: Sequelize.HasManyHasAssociationMixin<Tutor, TutorId>;
-  hasTutors!: Sequelize.HasManyHasAssociationsMixin<Tutor, TutorId>;
-  countTutors!: Sequelize.HasManyCountAssociationsMixin;
+  usuarioModificacionTutors!: Tutor[];
+  getUsuarioModificacionTutors!: Sequelize.HasManyGetAssociationsMixin<Tutor>;
+  setUsuarioModificacionTutors!: Sequelize.HasManySetAssociationsMixin<Tutor, TutorId>;
+  addUsuarioModificacionTutor!: Sequelize.HasManyAddAssociationMixin<Tutor, TutorId>;
+  addUsuarioModificacionTutors!: Sequelize.HasManyAddAssociationsMixin<Tutor, TutorId>;
+  createUsuarioModificacionTutor!: Sequelize.HasManyCreateAssociationMixin<Tutor>;
+  removeUsuarioModificacionTutor!: Sequelize.HasManyRemoveAssociationMixin<Tutor, TutorId>;
+  removeUsuarioModificacionTutors!: Sequelize.HasManyRemoveAssociationsMixin<Tutor, TutorId>;
+  hasUsuarioModificacionTutor!: Sequelize.HasManyHasAssociationMixin<Tutor, TutorId>;
+  hasUsuarioModificacionTutors!: Sequelize.HasManyHasAssociationsMixin<Tutor, TutorId>;
+  countUsuarioModificacionTutors!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario hasMany Tutor via usuarioRegistroId
   usuarioRegistroTutors!: Tutor[];
   getUsuarioRegistroTutors!: Sequelize.HasManyGetAssociationsMixin<Tutor>;
@@ -425,6 +424,30 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   hasUsuarioRegistroTutor!: Sequelize.HasManyHasAssociationMixin<Tutor, TutorId>;
   hasUsuarioRegistroTutors!: Sequelize.HasManyHasAssociationsMixin<Tutor, TutorId>;
   countUsuarioRegistroTutors!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany TutorGrupo via usuarioModificacionId
+  tutorGrupos!: TutorGrupo[];
+  getTutorGrupos!: Sequelize.HasManyGetAssociationsMixin<TutorGrupo>;
+  setTutorGrupos!: Sequelize.HasManySetAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  addTutorGrupo!: Sequelize.HasManyAddAssociationMixin<TutorGrupo, TutorGrupoId>;
+  addTutorGrupos!: Sequelize.HasManyAddAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  createTutorGrupo!: Sequelize.HasManyCreateAssociationMixin<TutorGrupo>;
+  removeTutorGrupo!: Sequelize.HasManyRemoveAssociationMixin<TutorGrupo, TutorGrupoId>;
+  removeTutorGrupos!: Sequelize.HasManyRemoveAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  hasTutorGrupo!: Sequelize.HasManyHasAssociationMixin<TutorGrupo, TutorGrupoId>;
+  hasTutorGrupos!: Sequelize.HasManyHasAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  countTutorGrupos!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany TutorGrupo via usuarioRegistroId
+  usuarioRegistroTutorGrupos!: TutorGrupo[];
+  getUsuarioRegistroTutorGrupos!: Sequelize.HasManyGetAssociationsMixin<TutorGrupo>;
+  setUsuarioRegistroTutorGrupos!: Sequelize.HasManySetAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  addUsuarioRegistroTutorGrupo!: Sequelize.HasManyAddAssociationMixin<TutorGrupo, TutorGrupoId>;
+  addUsuarioRegistroTutorGrupos!: Sequelize.HasManyAddAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  createUsuarioRegistroTutorGrupo!: Sequelize.HasManyCreateAssociationMixin<TutorGrupo>;
+  removeUsuarioRegistroTutorGrupo!: Sequelize.HasManyRemoveAssociationMixin<TutorGrupo, TutorGrupoId>;
+  removeUsuarioRegistroTutorGrupos!: Sequelize.HasManyRemoveAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  hasUsuarioRegistroTutorGrupo!: Sequelize.HasManyHasAssociationMixin<TutorGrupo, TutorGrupoId>;
+  hasUsuarioRegistroTutorGrupos!: Sequelize.HasManyHasAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  countUsuarioRegistroTutorGrupos!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -446,88 +469,89 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
     },
     username: {
       type: DataTypes.STRING(50),
-      allowNull: false
+      allowNull: false,
+      unique: "usuario_username_key"
     },
     password: {
-      type: DataTypes.STRING(100),
+      type: DataTypes.STRING(255),
       allowNull: false
     },
     perfilId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Perfil',
+        model: 'perfil',
         key: 'id'
       },
-      field: 'perfilID'
+      field: 'perfil_id'
     },
-    activo: {
+    fotoUrl: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+      field: 'foto_url'
+    },
+    habilitado: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true
     },
-    estatus: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
     },
     usuarioRegistroId: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
       defaultValue: 1,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
-    },
-    alumnoAsesorId: {
-      type: DataTypes.INTEGER,
       allowNull: true,
-      references: {
-        model: 'Alumno',
-        key: 'id'
-      },
-      field: 'alumnoAsesorID'
-    },
-    maestroAsesorId: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-      references: {
-        model: 'Maestro',
-        key: 'id'
-      },
-      field: 'maestroAsesorID'
+      field: 'fecha_modificacion'
     }
   }, {
     sequelize,
-    tableName: 'Usuario',
+    tableName: 'usuario',
     schema: 'administracion',
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "Usuario_pkey",
+        name: "usuario_pkey",
         unique: true,
         fields: [
           { name: "id" },
+        ]
+      },
+      {
+        name: "usuario_username_key",
+        unique: true,
+        fields: [
+          { name: "username" },
         ]
       },
     ]

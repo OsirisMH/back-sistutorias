@@ -13,17 +13,16 @@ export interface DetalleAlumnoAttributes {
   foraneo: boolean;
   condicionEspecial?: string;
   deportista: boolean;
-  activo: boolean;
-  estatus: boolean;
   usuarioRegistroId: number;
-  fechaRegistro: Date;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 }
 
 export type DetalleAlumnoPk = "id";
 export type DetalleAlumnoId = DetalleAlumno[DetalleAlumnoPk];
-export type DetalleAlumnoOptionalAttributes = "id" | "condicionEspecial" | "activo" | "estatus" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type DetalleAlumnoOptionalAttributes = "id" | "condicionEspecial" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type DetalleAlumnoCreationAttributes = Optional<DetalleAlumnoAttributes, DetalleAlumnoOptionalAttributes>;
 
 export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoCreationAttributes> implements DetalleAlumnoAttributes {
@@ -36,12 +35,11 @@ export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoC
   foraneo!: boolean;
   condicionEspecial?: string;
   deportista!: boolean;
-  activo!: boolean;
-  estatus!: boolean;
   usuarioRegistroId!: number;
-  fechaRegistro!: Date;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 
   // DetalleAlumno belongsTo Alumno via alumnoId
   alumno!: Alumno;
@@ -71,10 +69,11 @@ export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoC
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Alumno',
+        model: 'alumno',
         key: 'id'
       },
-      field: 'alumnoID'
+      unique: "detalle_alumno_alumno_id_key",
+      field: 'alumno_id'
     },
     becado: {
       type: DataTypes.BOOLEAN,
@@ -84,7 +83,8 @@ export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoC
     casaDeEstudiante: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
-      defaultValue: false
+      defaultValue: false,
+      field: 'casa_de_estudiante'
     },
     trabaja: {
       type: DataTypes.BOOLEAN,
@@ -94,7 +94,8 @@ export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoC
     padreDeFamilia: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
-      defaultValue: false
+      defaultValue: false,
+      field: 'padre_de_familia'
     },
     foraneo: {
       type: DataTypes.BOOLEAN,
@@ -103,58 +104,67 @@ export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoC
     },
     condicionEspecial: {
       type: DataTypes.STRING(100),
-      allowNull: true
+      allowNull: true,
+      field: 'condicion_especial'
     },
     deportista: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: false
     },
-    activo: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
-    },
-    estatus: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
-    },
     usuarioRegistroId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
     }
   }, {
     sequelize,
-    tableName: 'DetalleAlumno',
+    tableName: 'detalle_alumno',
     schema: 'administracion',
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "DetalleAlumno_pkey",
+        name: "detalle_alumno_alumno_id_key",
+        unique: true,
+        fields: [
+          { name: "alumno_id" },
+        ]
+      },
+      {
+        name: "detalle_alumno_pkey",
         unique: true,
         fields: [
           { name: "id" },

@@ -1,47 +1,57 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
-import type { Grupo, GrupoId } from './Grupo';
 import type { Maestro, MaestroId } from './Maestro';
+import type { TutorGrupo, TutorGrupoId } from './TutorGrupo';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface TutorAttributes {
   id: number;
   maestroId: number;
-  grupoId: number;
-  activo: boolean;
-  estatus: boolean;
+  habilitado: boolean;
   usuarioRegistroId: number;
-  fechaRegistro: Date;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 }
 
 export type TutorPk = "id";
 export type TutorId = Tutor[TutorPk];
-export type TutorOptionalAttributes = "id" | "activo" | "estatus" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type TutorOptionalAttributes = "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type TutorCreationAttributes = Optional<TutorAttributes, TutorOptionalAttributes>;
 
 export class Tutor extends Model<TutorAttributes, TutorCreationAttributes> implements TutorAttributes {
   id!: number;
   maestroId!: number;
-  grupoId!: number;
-  activo!: boolean;
-  estatus!: boolean;
+  habilitado!: boolean;
   usuarioRegistroId!: number;
-  fechaRegistro!: Date;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 
-  // Tutor belongsTo Grupo via grupoId
-  grupo!: Grupo;
-  getGrupo!: Sequelize.BelongsToGetAssociationMixin<Grupo>;
-  setGrupo!: Sequelize.BelongsToSetAssociationMixin<Grupo, GrupoId>;
-  createGrupo!: Sequelize.BelongsToCreateAssociationMixin<Grupo>;
   // Tutor belongsTo Maestro via maestroId
   maestro!: Maestro;
   getMaestro!: Sequelize.BelongsToGetAssociationMixin<Maestro>;
   setMaestro!: Sequelize.BelongsToSetAssociationMixin<Maestro, MaestroId>;
   createMaestro!: Sequelize.BelongsToCreateAssociationMixin<Maestro>;
+  // Tutor hasMany TutorGrupo via tutorId
+  tutorGrupos!: TutorGrupo[];
+  getTutorGrupos!: Sequelize.HasManyGetAssociationsMixin<TutorGrupo>;
+  setTutorGrupos!: Sequelize.HasManySetAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  addTutorGrupo!: Sequelize.HasManyAddAssociationMixin<TutorGrupo, TutorGrupoId>;
+  addTutorGrupos!: Sequelize.HasManyAddAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  createTutorGrupo!: Sequelize.HasManyCreateAssociationMixin<TutorGrupo>;
+  removeTutorGrupo!: Sequelize.HasManyRemoveAssociationMixin<TutorGrupo, TutorGrupoId>;
+  removeTutorGrupos!: Sequelize.HasManyRemoveAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  hasTutorGrupo!: Sequelize.HasManyHasAssociationMixin<TutorGrupo, TutorGrupoId>;
+  hasTutorGrupos!: Sequelize.HasManyHasAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  countTutorGrupos!: Sequelize.HasManyCountAssociationsMixin;
+  // Tutor belongsTo Usuario via id
+  idUsuario!: Usuario;
+  getIdUsuario!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
+  setIdUsuario!: Sequelize.BelongsToSetAssociationMixin<Usuario, UsuarioId>;
+  createIdUsuario!: Sequelize.BelongsToCreateAssociationMixin<Usuario>;
   // Tutor belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -56,35 +66,25 @@ export class Tutor extends Model<TutorAttributes, TutorCreationAttributes> imple
   static initModel(sequelize: Sequelize.Sequelize): typeof Tutor {
     return Tutor.init({
     id: {
-      autoIncrement: true,
       type: DataTypes.INTEGER,
       allowNull: false,
-      primaryKey: true
+      primaryKey: true,
+      references: {
+        model: 'usuario',
+        key: 'id'
+      }
     },
     maestroId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Maestro',
+        model: 'maestro',
         key: 'id'
       },
-      field: 'maestroID'
+      unique: "tutor_maestro_id_key",
+      field: 'maestro_id'
     },
-    grupoId: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
-        model: 'Grupo',
-        key: 'id'
-      },
-      field: 'grupoID'
-    },
-    activo: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
-    },
-    estatus: {
+    habilitado: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true
@@ -93,37 +93,55 @@ export class Tutor extends Model<TutorAttributes, TutorCreationAttributes> imple
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
     }
   }, {
     sequelize,
-    tableName: 'Tutor',
+    tableName: 'tutor',
     schema: 'administracion',
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "Tutor_pkey",
+        name: "tutor_maestro_id_key",
+        unique: true,
+        fields: [
+          { name: "maestro_id" },
+        ]
+      },
+      {
+        name: "tutor_pkey",
         unique: true,
         fields: [
           { name: "id" },

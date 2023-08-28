@@ -1,62 +1,72 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
-import type { Tutor, TutorId } from './Tutor';
+import type { Calificacion, CalificacionId } from './Calificacion';
+import type { MateriaMaestro, MateriaMaestroId } from './MateriaMaestro';
+import type { Tutor, TutorCreationAttributes, TutorId } from './Tutor';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface MaestroAttributes {
   id: number;
   nombre: string;
-  correo: string;
+  apellido: string;
+  correo?: string;
   telefono?: string;
-  activo: boolean;
-  estatus: boolean;
+  habilitado: boolean;
   usuarioRegistroId: number;
-  fechaRegistro: Date;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
+  nombreCompleto?: string;
 }
 
 export type MaestroPk = "id";
 export type MaestroId = Maestro[MaestroPk];
-export type MaestroOptionalAttributes = "id" | "telefono" | "activo" | "estatus" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type MaestroOptionalAttributes = "id" | "correo" | "telefono" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type MaestroCreationAttributes = Optional<MaestroAttributes, MaestroOptionalAttributes>;
 
 export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes> implements MaestroAttributes {
   id!: number;
   nombre!: string;
-  correo!: string;
+  apellido!: string;
+  correo?: string;
   telefono?: string;
-  activo!: boolean;
-  estatus!: boolean;
+  habilitado!: boolean;
   usuarioRegistroId!: number;
-  fechaRegistro!: Date;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 
-  // Maestro hasMany Tutor via maestroId
-  tutors!: Tutor[];
-  getTutors!: Sequelize.HasManyGetAssociationsMixin<Tutor>;
-  setTutors!: Sequelize.HasManySetAssociationsMixin<Tutor, TutorId>;
-  addTutor!: Sequelize.HasManyAddAssociationMixin<Tutor, TutorId>;
-  addTutors!: Sequelize.HasManyAddAssociationsMixin<Tutor, TutorId>;
-  createTutor!: Sequelize.HasManyCreateAssociationMixin<Tutor>;
-  removeTutor!: Sequelize.HasManyRemoveAssociationMixin<Tutor, TutorId>;
-  removeTutors!: Sequelize.HasManyRemoveAssociationsMixin<Tutor, TutorId>;
-  hasTutor!: Sequelize.HasManyHasAssociationMixin<Tutor, TutorId>;
-  hasTutors!: Sequelize.HasManyHasAssociationsMixin<Tutor, TutorId>;
-  countTutors!: Sequelize.HasManyCountAssociationsMixin;
-  // Maestro hasMany Usuario via maestroAsesorId
-  usuarios!: Usuario[];
-  getUsuarios!: Sequelize.HasManyGetAssociationsMixin<Usuario>;
-  setUsuarios!: Sequelize.HasManySetAssociationsMixin<Usuario, UsuarioId>;
-  addUsuario!: Sequelize.HasManyAddAssociationMixin<Usuario, UsuarioId>;
-  addUsuarios!: Sequelize.HasManyAddAssociationsMixin<Usuario, UsuarioId>;
-  createUsuario!: Sequelize.HasManyCreateAssociationMixin<Usuario>;
-  removeUsuario!: Sequelize.HasManyRemoveAssociationMixin<Usuario, UsuarioId>;
-  removeUsuarios!: Sequelize.HasManyRemoveAssociationsMixin<Usuario, UsuarioId>;
-  hasUsuario!: Sequelize.HasManyHasAssociationMixin<Usuario, UsuarioId>;
-  hasUsuarios!: Sequelize.HasManyHasAssociationsMixin<Usuario, UsuarioId>;
-  countUsuarios!: Sequelize.HasManyCountAssociationsMixin;
+  // Maestro hasMany Calificacion via maestroId
+  calificacions!: Calificacion[];
+  getCalificacions!: Sequelize.HasManyGetAssociationsMixin<Calificacion>;
+  setCalificacions!: Sequelize.HasManySetAssociationsMixin<Calificacion, CalificacionId>;
+  addCalificacion!: Sequelize.HasManyAddAssociationMixin<Calificacion, CalificacionId>;
+  addCalificacions!: Sequelize.HasManyAddAssociationsMixin<Calificacion, CalificacionId>;
+  createCalificacion!: Sequelize.HasManyCreateAssociationMixin<Calificacion>;
+  removeCalificacion!: Sequelize.HasManyRemoveAssociationMixin<Calificacion, CalificacionId>;
+  removeCalificacions!: Sequelize.HasManyRemoveAssociationsMixin<Calificacion, CalificacionId>;
+  hasCalificacion!: Sequelize.HasManyHasAssociationMixin<Calificacion, CalificacionId>;
+  hasCalificacions!: Sequelize.HasManyHasAssociationsMixin<Calificacion, CalificacionId>;
+  countCalificacions!: Sequelize.HasManyCountAssociationsMixin;
+  // Maestro hasMany MateriaMaestro via maestroId
+  materiaMaestros!: MateriaMaestro[];
+  getMateriaMaestros!: Sequelize.HasManyGetAssociationsMixin<MateriaMaestro>;
+  setMateriaMaestros!: Sequelize.HasManySetAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  addMateriaMaestro!: Sequelize.HasManyAddAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  addMateriaMaestros!: Sequelize.HasManyAddAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  createMateriaMaestro!: Sequelize.HasManyCreateAssociationMixin<MateriaMaestro>;
+  removeMateriaMaestro!: Sequelize.HasManyRemoveAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  removeMateriaMaestros!: Sequelize.HasManyRemoveAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  hasMateriaMaestro!: Sequelize.HasManyHasAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  hasMateriaMaestros!: Sequelize.HasManyHasAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  countMateriaMaestros!: Sequelize.HasManyCountAssociationsMixin;
+  // Maestro hasOne Tutor via maestroId
+  tutor!: Tutor;
+  getTutor!: Sequelize.HasOneGetAssociationMixin<Tutor>;
+  setTutor!: Sequelize.HasOneSetAssociationMixin<Tutor, TutorId>;
+  createTutor!: Sequelize.HasOneCreateAssociationMixin<Tutor>;
   // Maestro belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -80,20 +90,20 @@ export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes>
       type: DataTypes.STRING(50),
       allowNull: false
     },
+    apellido: {
+      type: DataTypes.STRING(50),
+      allowNull: false
+    },
     correo: {
       type: DataTypes.STRING(100),
-      allowNull: false
+      allowNull: true,
+      unique: "maestro_correo_key"
     },
     telefono: {
       type: DataTypes.STRING(10),
       allowNull: true
     },
-    activo: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
-    },
-    estatus: {
+    habilitado: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true
@@ -102,37 +112,62 @@ export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes>
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
+    },
+    nombreCompleto: {
+      type: DataTypes.VIRTUAL,
+      get() {
+        return `${this.nombre} ${this.apellido}`;
+      }
     }
   }, {
     sequelize,
-    tableName: 'Maestro',
+    tableName: 'maestro',
     schema: 'administracion',
-    timestamps: false,
+    hasTrigger: true,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "Maestro_pkey",
+        name: "maestro_correo_key",
+        unique: true,
+        fields: [
+          { name: "correo" },
+        ]
+      },
+      {
+        name: "maestro_pkey",
         unique: true,
         fields: [
           { name: "id" },

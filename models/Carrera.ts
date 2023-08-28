@@ -1,35 +1,35 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
 import type { Alumno, AlumnoId } from './Alumno';
-import type { Grupo, GrupoId } from './Grupo';
+import type { GrupoAcademico, GrupoAcademicoId } from './GrupoAcademico';
 import type { Materia, MateriaId } from './Materia';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface CarreraAttributes {
   id: number;
   nombre: string;
-  activo: boolean;
-  estatus: boolean;
+  habilitado: boolean;
   usuarioRegistroId: number;
-  fechaRegistro: Date;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 }
 
 export type CarreraPk = "id";
 export type CarreraId = Carrera[CarreraPk];
-export type CarreraOptionalAttributes = "id" | "activo" | "estatus" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type CarreraOptionalAttributes = "id" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type CarreraCreationAttributes = Optional<CarreraAttributes, CarreraOptionalAttributes>;
 
 export class Carrera extends Model<CarreraAttributes, CarreraCreationAttributes> implements CarreraAttributes {
   id!: number;
   nombre!: string;
-  activo!: boolean;
-  estatus!: boolean;
+  habilitado!: boolean;
   usuarioRegistroId!: number;
-  fechaRegistro!: Date;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 
   // Carrera hasMany Alumno via carreraId
   alumnos!: Alumno[];
@@ -43,18 +43,18 @@ export class Carrera extends Model<CarreraAttributes, CarreraCreationAttributes>
   hasAlumno!: Sequelize.HasManyHasAssociationMixin<Alumno, AlumnoId>;
   hasAlumnos!: Sequelize.HasManyHasAssociationsMixin<Alumno, AlumnoId>;
   countAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Carrera hasMany Grupo via carreraId
-  grupos!: Grupo[];
-  getGrupos!: Sequelize.HasManyGetAssociationsMixin<Grupo>;
-  setGrupos!: Sequelize.HasManySetAssociationsMixin<Grupo, GrupoId>;
-  addGrupo!: Sequelize.HasManyAddAssociationMixin<Grupo, GrupoId>;
-  addGrupos!: Sequelize.HasManyAddAssociationsMixin<Grupo, GrupoId>;
-  createGrupo!: Sequelize.HasManyCreateAssociationMixin<Grupo>;
-  removeGrupo!: Sequelize.HasManyRemoveAssociationMixin<Grupo, GrupoId>;
-  removeGrupos!: Sequelize.HasManyRemoveAssociationsMixin<Grupo, GrupoId>;
-  hasGrupo!: Sequelize.HasManyHasAssociationMixin<Grupo, GrupoId>;
-  hasGrupos!: Sequelize.HasManyHasAssociationsMixin<Grupo, GrupoId>;
-  countGrupos!: Sequelize.HasManyCountAssociationsMixin;
+  // Carrera hasMany GrupoAcademico via carreraId
+  grupoAcademicos!: GrupoAcademico[];
+  getGrupoAcademicos!: Sequelize.HasManyGetAssociationsMixin<GrupoAcademico>;
+  setGrupoAcademicos!: Sequelize.HasManySetAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  addGrupoAcademico!: Sequelize.HasManyAddAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  addGrupoAcademicos!: Sequelize.HasManyAddAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  createGrupoAcademico!: Sequelize.HasManyCreateAssociationMixin<GrupoAcademico>;
+  removeGrupoAcademico!: Sequelize.HasManyRemoveAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  removeGrupoAcademicos!: Sequelize.HasManyRemoveAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  hasGrupoAcademico!: Sequelize.HasManyHasAssociationMixin<GrupoAcademico, GrupoAcademicoId>;
+  hasGrupoAcademicos!: Sequelize.HasManyHasAssociationsMixin<GrupoAcademico, GrupoAcademicoId>;
+  countGrupoAcademicos!: Sequelize.HasManyCountAssociationsMixin;
   // Carrera hasMany Materia via carreraId
   materia!: Materia[];
   getMateria!: Sequelize.HasManyGetAssociationsMixin<Materia>;
@@ -88,14 +88,10 @@ export class Carrera extends Model<CarreraAttributes, CarreraCreationAttributes>
     },
     nombre: {
       type: DataTypes.TEXT,
-      allowNull: false
-    },
-    activo: {
-      type: DataTypes.BOOLEAN,
       allowNull: false,
-      defaultValue: true
+      unique: "carrera_nombre_key"
     },
-    estatus: {
+    habilitado: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true
@@ -104,37 +100,55 @@ export class Carrera extends Model<CarreraAttributes, CarreraCreationAttributes>
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
     }
   }, {
     sequelize,
-    tableName: 'Carrera',
+    tableName: 'carrera',
     schema: 'administracion',
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "Carrera_pkey",
+        name: "carrera_nombre_key",
+        unique: true,
+        fields: [
+          { name: "nombre" },
+        ]
+      },
+      {
+        name: "carrera_pkey",
         unique: true,
         fields: [
           { name: "id" },

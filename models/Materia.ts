@@ -2,37 +2,39 @@ import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
 import type { Calificacion, CalificacionId } from './Calificacion';
 import type { Carrera, CarreraId } from './Carrera';
-import type { MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId } from './MateriaAsesoradaAlumno';
-import type { MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId } from './MateriaAsesoradaMaestro';
+import type { MateriaAsesorada, MateriaAsesoradaId } from './MateriaAsesorada';
+import type { MateriaMaestro, MateriaMaestroId } from './MateriaMaestro';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface MateriaAttributes {
   id: number;
   nombre: string;
   carreraId: number;
-  activo: boolean;
-  estatus: boolean;
+  grado: number;
+  habilitado: boolean;
   usuarioRegistroId: number;
-  fechaRegistro: Date;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 }
 
 export type MateriaPk = "id";
 export type MateriaId = Materia[MateriaPk];
-export type MateriaOptionalAttributes = "id" | "activo" | "estatus" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type MateriaOptionalAttributes = "id" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type MateriaCreationAttributes = Optional<MateriaAttributes, MateriaOptionalAttributes>;
 
 export class Materia extends Model<MateriaAttributes, MateriaCreationAttributes> implements MateriaAttributes {
   id!: number;
   nombre!: string;
   carreraId!: number;
-  activo!: boolean;
-  estatus!: boolean;
+  grado!: number;
+  habilitado!: boolean;
   usuarioRegistroId!: number;
-  fechaRegistro!: Date;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 
   // Materia belongsTo Carrera via carreraId
   carrera!: Carrera;
@@ -51,30 +53,30 @@ export class Materia extends Model<MateriaAttributes, MateriaCreationAttributes>
   hasCalificacion!: Sequelize.HasManyHasAssociationMixin<Calificacion, CalificacionId>;
   hasCalificacions!: Sequelize.HasManyHasAssociationsMixin<Calificacion, CalificacionId>;
   countCalificacions!: Sequelize.HasManyCountAssociationsMixin;
-  // Materia hasMany MateriaAsesoradaAlumno via materiaId
-  materiaAsesoradaAlumnos!: MateriaAsesoradaAlumno[];
-  getMateriaAsesoradaAlumnos!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesoradaAlumno>;
-  setMateriaAsesoradaAlumnos!: Sequelize.HasManySetAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  addMateriaAsesoradaAlumno!: Sequelize.HasManyAddAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  addMateriaAsesoradaAlumnos!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  createMateriaAsesoradaAlumno!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesoradaAlumno>;
-  removeMateriaAsesoradaAlumno!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  removeMateriaAsesoradaAlumnos!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  hasMateriaAsesoradaAlumno!: Sequelize.HasManyHasAssociationMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  hasMateriaAsesoradaAlumnos!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesoradaAlumno, MateriaAsesoradaAlumnoId>;
-  countMateriaAsesoradaAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Materia hasMany MateriaAsesoradaMaestro via materiaId
-  materiaAsesoradaMaestros!: MateriaAsesoradaMaestro[];
-  getMateriaAsesoradaMaestros!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesoradaMaestro>;
-  setMateriaAsesoradaMaestros!: Sequelize.HasManySetAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  addMateriaAsesoradaMaestro!: Sequelize.HasManyAddAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  addMateriaAsesoradaMaestros!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  createMateriaAsesoradaMaestro!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesoradaMaestro>;
-  removeMateriaAsesoradaMaestro!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  removeMateriaAsesoradaMaestros!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  hasMateriaAsesoradaMaestro!: Sequelize.HasManyHasAssociationMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  hasMateriaAsesoradaMaestros!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesoradaMaestro, MateriaAsesoradaMaestroId>;
-  countMateriaAsesoradaMaestros!: Sequelize.HasManyCountAssociationsMixin;
+  // Materia hasMany MateriaAsesorada via materiaId
+  materiaAsesoradas!: MateriaAsesorada[];
+  getMateriaAsesoradas!: Sequelize.HasManyGetAssociationsMixin<MateriaAsesorada>;
+  setMateriaAsesoradas!: Sequelize.HasManySetAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  addMateriaAsesorada!: Sequelize.HasManyAddAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  addMateriaAsesoradas!: Sequelize.HasManyAddAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  createMateriaAsesorada!: Sequelize.HasManyCreateAssociationMixin<MateriaAsesorada>;
+  removeMateriaAsesorada!: Sequelize.HasManyRemoveAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  removeMateriaAsesoradas!: Sequelize.HasManyRemoveAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  hasMateriaAsesorada!: Sequelize.HasManyHasAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  hasMateriaAsesoradas!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
+  countMateriaAsesoradas!: Sequelize.HasManyCountAssociationsMixin;
+  // Materia hasMany MateriaMaestro via materiaId
+  materiaMaestros!: MateriaMaestro[];
+  getMateriaMaestros!: Sequelize.HasManyGetAssociationsMixin<MateriaMaestro>;
+  setMateriaMaestros!: Sequelize.HasManySetAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  addMateriaMaestro!: Sequelize.HasManyAddAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  addMateriaMaestros!: Sequelize.HasManyAddAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  createMateriaMaestro!: Sequelize.HasManyCreateAssociationMixin<MateriaMaestro>;
+  removeMateriaMaestro!: Sequelize.HasManyRemoveAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  removeMateriaMaestros!: Sequelize.HasManyRemoveAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  hasMateriaMaestro!: Sequelize.HasManyHasAssociationMixin<MateriaMaestro, MateriaMaestroId>;
+  hasMateriaMaestros!: Sequelize.HasManyHasAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
+  countMateriaMaestros!: Sequelize.HasManyCountAssociationsMixin;
   // Materia belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -102,17 +104,16 @@ export class Materia extends Model<MateriaAttributes, MateriaCreationAttributes>
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Carrera',
+        model: 'carrera',
         key: 'id'
       },
-      field: 'carreraID'
+      field: 'carrera_id'
     },
-    activo: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
+    grado: {
+      type: DataTypes.INTEGER,
+      allowNull: false
     },
-    estatus: {
+    habilitado: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true
@@ -121,37 +122,48 @@ export class Materia extends Model<MateriaAttributes, MateriaCreationAttributes>
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
     }
   }, {
     sequelize,
-    tableName: 'Materia',
+    tableName: 'materia',
     schema: 'administracion',
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "Materia_pkey",
+        name: "materia_pkey",
         unique: true,
         fields: [
           { name: "id" },

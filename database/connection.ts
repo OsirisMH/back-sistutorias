@@ -1,19 +1,22 @@
 import { Sequelize } from 'sequelize';
 
 const sequelize = new Sequelize({
-  database: 'sistutorias',
-  host: 'dpg-chmet0aqoli40ek2mjmg-a.oregon-postgres.render.com',
-  port: 5432,
-  username: 'admin',
-  password: 'SA9dV1Sq3ejTB96MeB5Yuboi1vb2aVve',
+  database: process.env.DB_NAME,
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  username: process.env.DB_USER,
+  password: process.env.DB_PASS,
   dialect: 'postgres',
+  // logging: process.env.NODE_ENV === 'development'
+  //   ? logger.debug.bind(logger)
+  //   : false,
   logging: false,
   dialectOptions: {
     ssl: {
       require: true,
       rejectUnauthorized: false
     }
-  }
+  },
 });
 
 export default sequelize;

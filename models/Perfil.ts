@@ -8,28 +8,28 @@ export interface PerfilAttributes {
   id: number;
   nombre: string;
   descripcion?: string;
-  estatus: boolean;
-  activo: boolean;
-  usuarioRegistroId: number;
-  fechaRegistro: Date;
+  habilitado: boolean;
+  borradoLogico?: Date;
+  usuarioRegistroId?: number;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
 }
 
 export type PerfilPk = "id";
 export type PerfilId = Perfil[PerfilPk];
-export type PerfilOptionalAttributes = "id" | "descripcion" | "estatus" | "activo" | "usuarioRegistroId" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type PerfilOptionalAttributes = "id" | "descripcion" | "habilitado" | "borradoLogico" | "usuarioRegistroId" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion";
 export type PerfilCreationAttributes = Optional<PerfilAttributes, PerfilOptionalAttributes>;
 
 export class Perfil extends Model<PerfilAttributes, PerfilCreationAttributes> implements PerfilAttributes {
   id!: number;
   nombre!: string;
   descripcion?: string;
-  estatus!: boolean;
-  activo!: boolean;
-  usuarioRegistroId!: number;
-  fechaRegistro!: Date;
+  habilitado!: boolean;
+  borradoLogico?: Date;
+  usuarioRegistroId?: number;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
 
   // Perfil belongsToMany ModuloSistema via perfilId and moduloSistemaId
@@ -89,59 +89,72 @@ export class Perfil extends Model<PerfilAttributes, PerfilCreationAttributes> im
     },
     nombre: {
       type: DataTypes.STRING(50),
-      allowNull: false
+      allowNull: false,
+      unique: "perfil_nombre_key"
     },
     descripcion: {
       type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    habilitado: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
       allowNull: true,
-      defaultValue: "NULL"
-    },
-    estatus: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
-    },
-    activo: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
+      field: 'borrado_logico'
     },
     usuarioRegistroId: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
       defaultValue: 1,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
     }
   }, {
     sequelize,
-    tableName: 'Perfil',
+    tableName: 'perfil',
     schema: 'administracion',
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "Perfil_pkey",
+        name: "perfil_nombre_key",
+        unique: true,
+        fields: [
+          { name: "nombre" },
+        ]
+      },
+      {
+        name: "perfil_pkey",
         unique: true,
         fields: [
           { name: "id" },

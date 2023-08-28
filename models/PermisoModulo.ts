@@ -7,28 +7,28 @@ import type { Usuario, UsuarioId } from './Usuario';
 export interface PermisoModuloAttributes {
   perfilId: number;
   moduloSistemaId: number;
-  activo: boolean;
-  estatus: boolean;
+  habilitado: boolean;
   usuarioRegistroId: number;
-  fechaRegistro: Date;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 }
 
 export type PermisoModuloPk = "perfilId" | "moduloSistemaId";
 export type PermisoModuloId = PermisoModulo[PermisoModuloPk];
-export type PermisoModuloOptionalAttributes = "activo" | "estatus" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type PermisoModuloOptionalAttributes = "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type PermisoModuloCreationAttributes = Optional<PermisoModuloAttributes, PermisoModuloOptionalAttributes>;
 
 export class PermisoModulo extends Model<PermisoModuloAttributes, PermisoModuloCreationAttributes> implements PermisoModuloAttributes {
   perfilId!: number;
   moduloSistemaId!: number;
-  activo!: boolean;
-  estatus!: boolean;
+  habilitado!: boolean;
   usuarioRegistroId!: number;
-  fechaRegistro!: Date;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 
   // PermisoModulo belongsTo ModuloSistema via moduloSistemaId
   moduloSistema!: ModuloSistema;
@@ -58,27 +58,22 @@ export class PermisoModulo extends Model<PermisoModuloAttributes, PermisoModuloC
       allowNull: false,
       primaryKey: true,
       references: {
-        model: 'Perfil',
+        model: 'perfil',
         key: 'id'
       },
-      field: 'perfilID'
+      field: 'perfil_id'
     },
     moduloSistemaId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true,
       references: {
-        model: 'ModuloSistema',
+        model: 'modulo_sistema',
         key: 'id'
       },
-      field: 'moduloSistemaID'
+      field: 'modulo_sistema_id'
     },
-    activo: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
-    },
-    estatus: {
+    habilitado: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true
@@ -87,41 +82,52 @@ export class PermisoModulo extends Model<PermisoModuloAttributes, PermisoModuloC
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
     }
   }, {
     sequelize,
-    tableName: 'PermisoModulo',
+    tableName: 'permiso_modulo',
     schema: 'administracion',
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "PermisoModulo_pkey",
+        name: "permiso_modulo_pkey",
         unique: true,
         fields: [
-          { name: "perfilID" },
-          { name: "moduloSistemaID" },
+          { name: "perfil_id" },
+          { name: "modulo_sistema_id" },
         ]
       },
     ]

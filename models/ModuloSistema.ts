@@ -7,35 +7,40 @@ import type { Usuario, UsuarioId } from './Usuario';
 export interface ModuloSistemaAttributes {
   id: number;
   nombre: string;
-  ruta: string;
+  ruta?: string;
   icono?: string;
   moduloPadreId?: number;
-  activo: boolean;
-  estatus: boolean;
+  habilitado: boolean;
   usuarioRegistroId: number;
-  fechaRegistro: Date;
   usuarioModificacionId?: number;
+  fechaRegistro: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 }
 
 export type ModuloSistemaPk = "id";
 export type ModuloSistemaId = ModuloSistema[ModuloSistemaPk];
-export type ModuloSistemaOptionalAttributes = "id" | "icono" | "moduloPadreId" | "activo" | "estatus" | "fechaRegistro" | "usuarioModificacionId" | "fechaModificacion";
+export type ModuloSistemaOptionalAttributes = "id" | "ruta" | "icono" | "moduloPadreId" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type ModuloSistemaCreationAttributes = Optional<ModuloSistemaAttributes, ModuloSistemaOptionalAttributes>;
 
 export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaCreationAttributes> implements ModuloSistemaAttributes {
   id!: number;
   nombre!: string;
-  ruta!: string;
+  ruta?: string;
   icono?: string;
   moduloPadreId?: number;
-  activo!: boolean;
-  estatus!: boolean;
+  habilitado!: boolean;
   usuarioRegistroId!: number;
-  fechaRegistro!: Date;
   usuarioModificacionId?: number;
+  fechaRegistro!: Date;
   fechaModificacion?: Date;
+  borradoLogico?: Date;
 
+  // ModuloSistema belongsTo ModuloSistema via moduloPadreId
+  moduloPadre!: ModuloSistema;
+  getModuloPadre!: Sequelize.BelongsToGetAssociationMixin<ModuloSistema>;
+  setModuloPadre!: Sequelize.BelongsToSetAssociationMixin<ModuloSistema, ModuloSistemaId>;
+  createModuloPadre!: Sequelize.BelongsToCreateAssociationMixin<ModuloSistema>;
   // ModuloSistema belongsToMany Perfil via moduloSistemaId and perfilId
   perfilIdPerfils!: Perfil[];
   getPerfilIdPerfils!: Sequelize.BelongsToManyGetAssociationsMixin<Perfil>;
@@ -81,11 +86,13 @@ export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaC
     },
     nombre: {
       type: DataTypes.STRING(50),
-      allowNull: false
+      allowNull: false,
+      unique: "modulo_sistema_nombre_key"
     },
     ruta: {
-      type: DataTypes.STRING(255),
-      allowNull: false
+      type: DataTypes.TEXT,
+      allowNull: true,
+      unique: "modulo_sistema_ruta_key"
     },
     icono: {
       type: DataTypes.STRING(50),
@@ -95,14 +102,13 @@ export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaC
     moduloPadreId: {
       type: DataTypes.INTEGER,
       allowNull: true,
-      field: 'moduloPadreID'
+      references: {
+        model: 'modulo_sistema',
+        key: 'id'
+      },
+      field: 'modulo_padre_id'
     },
-    activo: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
-    },
-    estatus: {
+    habilitado: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: true
@@ -111,41 +117,66 @@ export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaC
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioRegistroID'
-    },
-    fechaRegistro: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: Sequelize.Sequelize.fn('now')
+      field: 'usuario_registro_id'
     },
     usuarioModificacionId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: 'Usuario',
+        model: 'usuario',
         key: 'id'
       },
-      field: 'usuarioModificacionID'
+      field: 'usuario_modificacion_id'
+    },
+    fechaRegistro: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      field: 'fecha_registro'
     },
     fechaModificacion: {
       type: DataTypes.DATE,
-      allowNull: true
+      allowNull: true,
+      field: 'fecha_modificacion'
+    },
+    borradoLogico: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: 'borrado_logico'
     }
   }, {
     sequelize,
-    tableName: 'ModuloSistema',
+    tableName: 'modulo_sistema',
     schema: 'administracion',
     hasTrigger: true,
-    timestamps: false,
+    timestamps: true,
+    paranoid: true,
+    createdAt: 'fechaRegistro',
+    updatedAt: 'fechaModificacion',
+    deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "ModuloSistema_pkey",
+        name: "modulo_sistema_nombre_key",
+        unique: true,
+        fields: [
+          { name: "nombre" },
+        ]
+      },
+      {
+        name: "modulo_sistema_pkey",
         unique: true,
         fields: [
           { name: "id" },
+        ]
+      },
+      {
+        name: "modulo_sistema_ruta_key",
+        unique: true,
+        fields: [
+          { name: "ruta" },
         ]
       },
     ]
