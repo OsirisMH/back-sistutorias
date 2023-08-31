@@ -1,9 +1,11 @@
 import express, { Application } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { NetworkInterfaceInfo, networkInterfaces } from 'os';
 import cors from 'cors';
 import nodemailer from 'nodemailer';
 import chalk from 'chalk';
 
+import healthRoutes from '../routes/health';
 import sessionRoutes from '../routes/auth';
 import userRoutes from '../routes/usuario';
 
@@ -11,7 +13,7 @@ import sequelize from '../database/connection';
 import { initModels } from './init-models';
 
 import { errorHandler } from '../middlewares/errorHandler';
-import { log } from '../utils/logger';
+import { httpLoggerMiddleware, log } from '../utils/logger';
 
 import { Environment } from '../interfaces';
 
@@ -26,6 +28,7 @@ class Server {
   private apiPaths = {
     auth: '/api/v1/auth',
     usuarios: '/api/v1/usuarios',
+    health: '/health',
   }
 
   static mailer: nodemailer.Transporter;
@@ -84,12 +87,10 @@ class Server {
       // Verificar el servicio de email
       await Server.mailer.verify();
 
-      // this.consoleMessages.push(`[📧 INFO] Servicio de email: ✅ Listo`);
       logger.log({level: 'server', message: `📧 Servicio de email: ✅ Listo`});
     } catch (error: any) {
-      log(true, 'Servicio de email', error)
       logger.log({level: 'error', message: `📧 Servicio de email: ❌ Fallido`});
-      this.errors.push(error);
+      log(true, 'Servicio de email', error)
     }
   }
 
@@ -100,13 +101,22 @@ class Server {
     this.app.use(express.json());
     // Carpeta pública
     this.app.use(express.static('public'));
+    // HTTP Logger
+    this.app.use(httpLoggerMiddleware);
+    // Rate limiter
+    this.app.use(rateLimit({
+      windowMs: 15 * 60 * 1000, // 15 minutos
+      max: 100, // 100 peticiones
+    }));
   }
 
   private routes() {
+    // Rutas de la aplicación
+    this.app.use(this.apiPaths.health, healthRoutes);
     this.app.use(this.apiPaths.auth, sessionRoutes);
     this.app.use(this.apiPaths.usuarios, userRoutes);
 
-    // MIDDLEWARE para cachar errores y generar el log
+    // Middleware para cachar errores y generar el log
     this.app.use(errorHandler);
   }
 
