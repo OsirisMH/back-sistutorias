@@ -96,7 +96,12 @@ class Server {
 
   private middlewares() {
     // CORS
-    this.app.use(cors());
+    this.app.use(cors({
+      origin: process.env.CORS_ORIGIN,
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+      credentials: true,
+    }));
     // Lectura del body
     this.app.use(express.json());
     // Carpeta pública
