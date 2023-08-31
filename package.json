@@ -4,11 +4,13 @@
   "description": "Servicio para la administración de tutorías",
   "main": "app.ts",
   "engines": {
-    "node": "18.16.x"
+    "node": "18.x.x"
   },
   "scripts": {
     "tsc": "tsc",
     "dev": "ts-node-dev ./app.ts",
+    "build": "tsc -p .",
+    "start": "node ./build/app.js",
     "models": "node config/sequelize-auto.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
