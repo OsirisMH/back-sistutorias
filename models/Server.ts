@@ -143,7 +143,7 @@ class Server {
 
   public listen() {
     if (this.errors.length > 0) {
-      throw(this.errors.map(error => error.message));
+      throw(this.errors.map(error => error.message).join('\n'));
     }
 
     this.app.listen(this.port, () => {
