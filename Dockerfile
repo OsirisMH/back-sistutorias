@@ -1,5 +1,5 @@
 # Selecciona una imagen base con Node.js
-FROM node:18.16.0-alpine3.14
+FROM node:18.16.0-alpine3.18
 
 # Establece el directorio de trabajo dentro del contenedor
 WORKDIR /app
