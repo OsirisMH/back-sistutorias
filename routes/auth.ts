@@ -1,11 +1,9 @@
 import { Router } from 'express';
+import { checkSchema } from 'express-validator';
 
 import { iniciarSesion, validarSesion } from '../controllers/auth';
 
-import verificarToken from '../middlewares/validarToken';
-import { checkSchema } from 'express-validator';
-
-import { validarCampos } from '../middlewares/validarCampos';
+import { verificarToken, validarCampos } from '../middlewares';
 import { loginSchema } from '../validators/auth';
 
 const router = Router();

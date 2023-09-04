@@ -2,10 +2,11 @@ import { NextFunction, Request, Response } from 'express';
 import { Op } from 'sequelize';
 import bcrypt from 'bcrypt';
 
+import { CREDENCIALES_INVALIDAS } from '../config/mensajes';
 import { db } from '../models/Server';
 import { generarJWT } from '../utils/jwt';
-import { CREDENCIALES_INVALIDAS } from '../config/mensajes';
-import { RequestWithSession, IniciarSesionBody } from '../interfaces';
+
+import { RequestWithSession, IniciarSesionBody, UsuarioEnToken } from '../interfaces';
 
 export const iniciarSesion = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -29,10 +30,7 @@ export const iniciarSesion = async (req: Request, res: Response, next: NextFunct
             model: db.Alumno,
             as: 'alumno',
             attributes: ['id', 'correo', 'telefono'],
-            where: {
-              [Op.or]: [{ correo }, { telefono }],
-              habilitado: true,
-            },
+            where: { habilitado: true },
           }],
         },
         {
@@ -46,16 +44,19 @@ export const iniciarSesion = async (req: Request, res: Response, next: NextFunct
             model: db.Maestro,
             as: 'maestro',
             attributes: ['id', 'correo', 'telefono'],
-            where: {
-              [Op.or]: [{ correo }, { telefono }],
-              habilitado: true,
-            },
+            where: { habilitado: true },
           }],
         },
       ],
       where: {
-        username,
         habilitado: true,
+        [Op.or]: [
+          { username },
+          { '$tutor.maestro.correo$': correo },
+          { '$tutor.maestro.telefono$': telefono },
+          { '$asesor.alumno.correo$': correo },
+          { '$asesor.alumno.telefono$': telefono },
+        ],
       },
     });
 
@@ -74,26 +75,69 @@ export const iniciarSesion = async (req: Request, res: Response, next: NextFunct
       mensaje: CREDENCIALES_INVALIDAS
     });
   } catch (error: any) {
-    res.locals.title = 'Inicio de sesión';
-    res.locals.err = error;
-    next();
+    res.locals.title = 'Iniciar sesión';
+    res.statusCode = 500;
+    next(error);
   }
 };
 
 export const validarSesion = async (req: RequestWithSession, res: Response, next: NextFunction) => {
   try {
-    const { usuario } = req.sesion;
-    const usuarioInfo = { id: usuario.id };
+    const { id } = req.sesion.usuario as UsuarioEnToken; 
+
+    const usuarioBD = await db.Usuario.findOne({
+      attributes: {
+        exclude: ['password', 'usuarioRegistroId', 'fechaRegistro', 'usuarioModificacionId', 'fechaModificacion', 'habilitado', 'borradoLogico'],
+      },
+      include: [
+        {
+          required: false,
+          model: db.Asesor,
+          as: 'asesor',
+          attributes: ['id'],
+          where: { habilitado: true },
+          include: [{
+            required: false,
+            model: db.Alumno,
+            as: 'alumno',
+            attributes: ['id', 'correo', 'telefono'],
+            where: { habilitado: true },
+          }],
+        },
+        {
+          required: false,
+          model: db.Tutor,
+          as: 'tutor',
+          attributes: ['id'],
+          where: { habilitado: true },
+          include: [{
+            required: false,
+            model: db.Maestro,
+            as: 'maestro',
+            attributes: ['id', 'correo', 'telefono'],
+            where: { habilitado: true },
+          }],
+        },
+      ],
+      where: { id, habilitado: true },
+    });
+
+    if (!usuarioBD) {
+      return res.status(401).send({
+        ok: false,
+        mensaje: CREDENCIALES_INVALIDAS
+      });
+    }
 
     return res.status(200).send({
-      usuario: usuarioInfo,
-      token: generarJWT({ usuario: usuarioInfo }),
+      ok: true,
+      usuario: usuarioBD.toJSON(),
+      token: generarJWT({ usuario: usuarioBD.toJSON() }),
     });
   } catch (error) {
-    res.locals.title = 'Válidar sesión';
-    res.locals.err = error;
-    res.status(500).send(error);
-    next();
+    res.locals.title = 'Validar sesión';
+    res.statusCode = 500;
+    next(error);
   }
 };
 

@@ -1,6 +1,5 @@
 import { Request } from 'express';
-import { Usuario } from '../models/Usuario';
-import { CamposControl } from './modelos.interface';
+import { UsuarioAttributes } from '../models/Usuario';
 
 export interface RequestWithSession extends Request {
   sesion?: any;
@@ -11,3 +10,5 @@ export interface IniciarSesionBody {
   correo?: string;
   password?: string;
 };
+
+export type UsuarioEnToken = Omit<UsuarioAttributes, 'usuarioRegistroId' | 'fechaRegistro' | 'usuarioModificacionId' | 'fechaModificacion' | 'habilitado' | 'borradoLogico' | 'password'>
