@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import sequelize from '../database/connection';
+import sequelize from '../database/conexion';
 import Server from '../models/Server';
 
 export const apiEstatus = (req: Request, res: Response) => {

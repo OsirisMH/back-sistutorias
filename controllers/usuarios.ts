@@ -3,12 +3,6 @@ import { Op } from 'sequelize';
 import { v2 as cloudinary } from 'cloudinary';
 import bcrypt from 'bcrypt';
 
-cloudinary.config({ 
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
-  api_key: process.env.CLOUDINARY_API_KEY, 
-  api_secret: process.env.CLOUDINARY_API_SECRET 
-});
-
 import { db } from '../models/Server';
 
 export const obtenerUsuarios = async (req: Request, res: Response, next: NextFunction) => {
@@ -54,8 +48,8 @@ export const obtenerUsuarios = async (req: Request, res: Response, next: NextFun
     return res.status(200).send({ ok: true, usuarios });
   } catch (error: any) {
     res.locals.title = 'Obtención de usuarios';
-    res.locals.err = error;
-    next();
+    res.statusCode = 500;
+    next(error);
   }
 }
 
@@ -122,9 +116,9 @@ export const obtenerListadoUsuarios = async (req: Request, res: Response, next: 
   
     return res.status(200).send({ ok: true, usuarios });
   } catch (error: any) {
-    res.locals.title = 'Obtención de listado de usuarios';
-    res.locals.err = error;
-    next();
+    res.locals.title = 'Obtención de lista de usuarios';
+    res.statusCode = 500;
+    next(error);
   }
 }
 
@@ -154,24 +148,8 @@ export const crearUsuario = async (req: Request, res: Response, next: NextFuncti
   
     return res.status(200).send({ ok: true });
   } catch (error: any) {
-    res.locals.title = 'Registro de usuario';
-    res.locals.err = error;
-    next();
-  }
-}
-
-export const putUsuario = async (req: Request, res: Response) => {
-  return res.status(200).send("Put");
-}
-
-export const deleteUsuario = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { id } = req.params;
-    await db.Usuario.destroy({ where: { id } });
-    return res.status(200).send({ ok: true });
-  } catch (error: any) {
-    res.locals.title = 'Eliminación de usuario';
-    res.locals.err = error;
-    next();
+    res.locals.title = 'Creación de usuario';
+    res.statusCode = 500;
+    next(error);
   }
 }

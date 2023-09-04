@@ -1,6 +1,7 @@
 import express, { Application } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { NetworkInterfaceInfo, networkInterfaces } from 'os';
+import { v2 as cloudinary } from 'cloudinary';
 import cors from 'cors';
 import nodemailer from 'nodemailer';
 import chalk from 'chalk';
@@ -9,11 +10,11 @@ import healthRoutes from '../routes/health';
 import sessionRoutes from '../routes/auth';
 import userRoutes from '../routes/usuario';
 
-import sequelize from '../database/connection';
+import sequelize from '../database/conexion';
 import { initModels } from './init-models';
 
-import { errorHandler } from '../middlewares/errorHandler';
-import { httpLoggerMiddleware, log } from '../utils/logger';
+import { manejadorError, httpLogger } from '../middlewares';
+import { log } from '../utils/logger';
 
 import { Environment } from '../interfaces';
 
@@ -50,7 +51,10 @@ class Server {
       this.routes();
       
       /** Iniciar el servicio de email */
-      await this.setupEmailService();
+      await this.initializeEmailService();
+
+      /** Iniciar el servicio de almacenamiento en la nube */
+      this.initializeCloudinary();
   
       /** Iniciar el servidor */
       this.listen();
@@ -63,7 +67,7 @@ class Server {
     try {
       await sequelize.authenticate();
       logger.log({level: 'server', message: `🔍 Conexión a base de datos: ✅ Exitosa`});
-      log(false, 'Conexión a base de datos', 'Exitosa')
+      log(false, 'Se ha realizado la conexión a la base de datos con éxito')
     } catch (error: any) {
       log(true, 'Conexión a base de datos', error);
       logger.log({level: 'error', message: `🔍 Conexión a base de datos: ❌ Fallida`});
@@ -71,7 +75,18 @@ class Server {
     }
   }
 
-  private async setupEmailService() {
+  private initializeCloudinary() {
+    cloudinary.config({ 
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
+      api_key: process.env.CLOUDINARY_API_KEY, 
+      api_secret: process.env.CLOUDINARY_API_SECRET 
+    });
+
+    logger.log({ level: 'server', message: `🌨️  Servicio de almacenamiento en la nube: ✅ Listo` });
+    log(false, 'Servicio de almacenamiento en la nube');
+  }
+
+  private async initializeEmailService() {
     try {
       // Configurar el servicio de email
       Server.mailer = nodemailer.createTransport({
@@ -107,7 +122,7 @@ class Server {
     // Carpeta pública
     this.app.use(express.static('public'));
     // HTTP Logger
-    this.app.use(httpLoggerMiddleware);
+    this.app.use(httpLogger);
     // Rate limiter
     this.app.use(rateLimit({
       windowMs: 15 * 60 * 1000, // 15 minutos
@@ -122,7 +137,7 @@ class Server {
     this.app.use(this.apiPaths.usuarios, userRoutes);
 
     // Middleware para cachar errores y generar el log
-    this.app.use(errorHandler);
+    this.app.use(manejadorError);
   }
 
   private getLocalIp() {

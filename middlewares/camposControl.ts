@@ -1,5 +1,4 @@
 import { NextFunction, Response } from 'express';
-import format from 'date-fns/format';
 
 import { RequestWithSession } from '../interfaces';
 
@@ -30,15 +29,14 @@ export const camposControl = async (req: RequestWithSession, res: Response, next
     if (method === 'OPTIONS') return next();
     switch (method) {
       case 'POST':
-        req.body = await asignarPropiedades(body, 'usuarioRegistroID', usuario.id);
+        req.body = await asignarPropiedades(body, 'usuarioRegistroId', usuario.id);
         break;
       case 'PUT':
-        req.body = await asignarPropiedades(body, 'usuarioModificacionID', usuario.id);
-        req.body = await asignarPropiedades(body, 'fechaModificacion', format(new Date(), 'YYYY-MM-DD HH:mm:ss'));
+        req.body = await asignarPropiedades(body, 'usuarioModificacionId', usuario.id);
         break;
     }
     next();
   } catch (error) {
-    return res.status(500).send({ auth: false, message: 'Error al validar el token.', error });
+    return res.status(500).send({ ok: false, mensaje: 'Error al validar el token.', error });
   }
 };
