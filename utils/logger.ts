@@ -1,4 +1,3 @@
-import { NextFunction, Request, Response } from 'express';
 import { createLogger, format, transports } from 'winston';
 import { es } from 'date-fns/locale';
 import { sync } from 'mkdirp';
@@ -29,7 +28,7 @@ const consoleFormat = format.printf(({ level, message, timestamp }) => {
   return mensaje.join(' ');
 });
 
-const fileFormat = format.printf(({ level, message, timestamp, objeto }) => {
+export const fileFormat = format.printf(({ level, message, timestamp, objeto }) => {
   const mensaje: string[] = [];
   const fecha = dateFormat(new Date(timestamp), 'dd-MM-yyyy HH:mm:ss');
 
@@ -40,7 +39,7 @@ const fileFormat = format.printf(({ level, message, timestamp, objeto }) => {
   return mensaje.join(' ');
 });
 
-export const log = (isError: boolean, descripcion: string, objeto: any) => {
+export const log = (isError: boolean, descripcion: string, objeto?: any) => {
   const fecha = new Date();
   const level = isError ? 'error' : 'info';
   const ruta = `./logs/${dateFormat(fecha, 'MMMM-yyyy')}/${isError ? 'errors' : 'info'}/`;
@@ -67,46 +66,6 @@ export const log = (isError: boolean, descripcion: string, objeto: any) => {
   });
 
   fileLogger.log({level, message: descripcion, objeto});
-};
-
-export const httpLoggerMiddleware = (req: Request, res: Response, next: NextFunction) => {
-  const fecha = new Date();
-  const ruta = `./logs/${dateFormat(fecha, 'MMMM-yyyy')}/http/`;
-  const archivo = `${ruta}${dateFormat(fecha, 'dd-MM-yyyy')}.log`;
-
-  const fileLogger = createLogger({
-    level: 'http',
-    format: format.combine(
-      format.timestamp(),
-      format.json()
-    ),
-    transports: [
-      new transports.File({
-        filename: archivo,
-        level: 'http',
-        format: format.combine(
-          format.timestamp(),
-          fileFormat
-        ),
-      }),
-    ],
-  });
-
-  fileLogger.log({
-    level: 'http',
-    message: `${req.method} ${req.url}`,
-    objeto: {
-      ip: req.ip,
-      ips: req.ips,
-      hostname: req.hostname,
-      protocol: req.protocol,
-      originalUrl: req.originalUrl,
-      path: req.path,
-      headers: req.headers,
-    },
-  });
-
-  next();
 };
 
 const consoleLogger = createLogger({

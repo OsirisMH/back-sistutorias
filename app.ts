@@ -1,7 +1,6 @@
 /// <reference path="./global.d.ts" />
 import consoleLogger from './utils/logger';
 global.logger = consoleLogger;
-logger.log({ level: 'server', message: 'Inicializando módulos de la aplicación. Aguarde un momento...' });
 
 import dotenv from 'dotenv';
 dotenv.config();
