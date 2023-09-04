@@ -1,16 +1,8 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { ERROR_INTERNO } from '../config/mensajes';
 import { log } from '../utils/logger';
 
-interface ServerErrorResponse {
-  ok: boolean;
-  mensaje: string;
-  error?: string;
-}
-
-export const manejadorError = (err: Error, req: Request, res: Response) => {
-  const errorObj: ServerErrorResponse = { ok: false, mensaje: '' };
-
+export const manejadorError = (err: Error, req: Request, res: Response, next: NextFunction) => {
   const { title } = res.locals;
   const { statusCode } = res;
   const { method, path } = req;
@@ -21,4 +13,5 @@ export const manejadorError = (err: Error, req: Request, res: Response) => {
   }
 
   res.status(statusCode).send(ERROR_INTERNO);
+  next();
 };

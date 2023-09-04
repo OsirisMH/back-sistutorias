@@ -43,18 +43,21 @@ class Server {
   public async init() {
     try {
       /** Inicializar la base de datos */
-      logger.log({level: 'server', message: `🌍 Entorno de ejecución => ${chalk.bold(this.env)}`});
-  
+      logger.log({ level: 'server', message: `🌍 Entorno de ejecución => ${chalk.bold(this.env)}` });
+
+      cloudinary.config({ 
+        cloud_name: process.env.CLOUDINARY_NAME, 
+        api_key: process.env.CLOUDINARY_API_KEY, 
+        api_secret: process.env.CLOUDINARY_API_SECRET 
+      });
+      
       /** Método para inicializar el servidor */
-      await this.dbConnection();
+      await Promise.all([
+        this.dbConnection(),
+        this.initializeEmailService(),
+      ])
       this.middlewares();
       this.routes();
-      
-      /** Iniciar el servicio de email */
-      await this.initializeEmailService();
-
-      /** Iniciar el servicio de almacenamiento en la nube */
-      this.initializeCloudinary();
   
       /** Iniciar el servidor */
       this.listen();
@@ -73,17 +76,6 @@ class Server {
       logger.log({level: 'error', message: `🔍 Conexión a base de datos: ❌ Fallida`});
       this.errors.push(error);
     }
-  }
-
-  private initializeCloudinary() {
-    cloudinary.config({ 
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
-      api_key: process.env.CLOUDINARY_API_KEY, 
-      api_secret: process.env.CLOUDINARY_API_SECRET 
-    });
-
-    logger.log({ level: 'server', message: `🌨️  Servicio de almacenamiento en la nube: ✅ Listo` });
-    log(false, 'Servicio de almacenamiento en la nube');
   }
 
   private async initializeEmailService() {
@@ -111,12 +103,7 @@ class Server {
 
   private middlewares() {
     // CORS
-    this.app.use(cors({
-      origin: process.env.CORS_ORIGIN,
-      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
-      credentials: true,
-    }));
+    this.app.use(cors());
     // Lectura del body
     this.app.use(express.json());
     // Carpeta pública

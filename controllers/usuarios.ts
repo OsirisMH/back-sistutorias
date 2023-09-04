@@ -2,8 +2,10 @@ import { NextFunction, Request, Response } from 'express';
 import { Op } from 'sequelize';
 import { v2 as cloudinary } from 'cloudinary';
 import bcrypt from 'bcrypt';
+import { sync } from 'rimraf';
 
 import { db } from '../models/Server';
+import { UsuarioCreacion } from '../interfaces/usuario.interface';
 
 export const obtenerUsuarios = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -124,32 +126,41 @@ export const obtenerListadoUsuarios = async (req: Request, res: Response, next: 
 
 export const crearUsuario = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { username, password, perfilId, habilitado } = req.body;
+    console.log(req.body);
+    console.log(req.file);
+    const imagen = req.file?.path;
+    const { username, password, perfilId, habilitado } = JSON.parse(req.body.usuario) as UsuarioCreacion;
+
+
     const saltRounds = parseInt(process.env.SALT_ROUNDS!, 10);
     const hashedPassword = await bcrypt.hash(password, saltRounds!);
+    let cloudianryUrl;
 
     const usuarioConflicto = await db.Usuario.findOne({ where: { username } });
+    if (usuarioConflicto) return res.status(409).send({ ok: false, msg: 'El nombre de usuario ya existe' });
 
-    if (usuarioConflicto) {
-      return res.status(409).send({ ok: false, msg: 'El nombre de usuario ya existe' });
+    if (imagen) {
+      const cloudianryResp = await cloudinary.uploader.upload(
+        imagen,
+        { public_id: username, tags: `usuarios`, folder: 'usuarios' },
+      );
+      cloudianryUrl = cloudianryResp.secure_url;
     }
-
-    // const cloudianryResp = await cloudinary.uploader.upload(
-    //   "https://upload.wikimedia.org/wikipedia/commons/a/ae/Olympic_flag.jpg",
-    //   { public_id: "olympic_flag" }
-    // );
 
     await db.Usuario.create({
       username,
       password: hashedPassword,
       perfilId,
-      habilitado
+      habilitado,
+      fotoUrl: cloudianryUrl,
     });
-  
+
     return res.status(200).send({ ok: true });
   } catch (error: any) {
     res.locals.title = 'Creación de usuario';
     res.statusCode = 500;
     next(error);
+  } finally {
+    if (req.file?.path) sync(req.file?.path);
   }
 }

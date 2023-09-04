@@ -84,7 +84,6 @@ export const iniciarSesion = async (req: Request, res: Response, next: NextFunct
 export const validarSesion = async (req: RequestWithSession, res: Response, next: NextFunction) => {
   try {
     const { id } = req.sesion.usuario as UsuarioEnToken; 
-    logger.debug(req.sesion);
 
     const usuarioBD = await db.Usuario.findOne({
       attributes: {
