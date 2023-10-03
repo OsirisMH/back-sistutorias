@@ -9,9 +9,9 @@ export const manejadorError = (err: Error, req: Request, res: Response, next: Ne
 
   if (statusCode === 500 || statusCode === 501) {
     log(true, `${title || 'Desconocido'} - ${path} - ${method}`, err?.toString() || '');
-    logger.error(err);
+    process.env.NODE_ENV === 'development' && logger.debug(err);
   }
 
-  res.status(statusCode).send(ERROR_INTERNO);
+  res.status(statusCode).send({ ok: false, mensaje: ERROR_INTERNO });
   next();
 };

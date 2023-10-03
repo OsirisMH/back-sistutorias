@@ -5,7 +5,6 @@ import type { TutorGrupo, TutorGrupoId } from './TutorGrupo';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface TutorAttributes {
-  id: number;
   maestroId: number;
   habilitado: boolean;
   usuarioRegistroId: number;
@@ -15,13 +14,12 @@ export interface TutorAttributes {
   borradoLogico?: Date;
 }
 
-export type TutorPk = "id";
+export type TutorPk = "maestroId";
 export type TutorId = Tutor[TutorPk];
 export type TutorOptionalAttributes = "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type TutorCreationAttributes = Optional<TutorAttributes, TutorOptionalAttributes>;
 
 export class Tutor extends Model<TutorAttributes, TutorCreationAttributes> implements TutorAttributes {
-  id!: number;
   maestroId!: number;
   habilitado!: boolean;
   usuarioRegistroId!: number;
@@ -47,11 +45,6 @@ export class Tutor extends Model<TutorAttributes, TutorCreationAttributes> imple
   hasTutorGrupo!: Sequelize.HasManyHasAssociationMixin<TutorGrupo, TutorGrupoId>;
   hasTutorGrupos!: Sequelize.HasManyHasAssociationsMixin<TutorGrupo, TutorGrupoId>;
   countTutorGrupos!: Sequelize.HasManyCountAssociationsMixin;
-  // Tutor belongsTo Usuario via id
-  idUsuario!: Usuario;
-  getIdUsuario!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
-  setIdUsuario!: Sequelize.BelongsToSetAssociationMixin<Usuario, UsuarioId>;
-  createIdUsuario!: Sequelize.BelongsToCreateAssociationMixin<Usuario>;
   // Tutor belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -65,23 +58,14 @@ export class Tutor extends Model<TutorAttributes, TutorCreationAttributes> imple
 
   static initModel(sequelize: Sequelize.Sequelize): typeof Tutor {
     return Tutor.init({
-    id: {
+    maestroId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true,
       references: {
-        model: 'usuario',
-        key: 'id'
-      }
-    },
-    maestroId: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
         model: 'maestro',
         key: 'id'
       },
-      unique: "tutor_maestro_id_key",
       field: 'maestro_id'
     },
     habilitado: {
@@ -110,7 +94,7 @@ export class Tutor extends Model<TutorAttributes, TutorCreationAttributes> imple
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {
@@ -134,17 +118,10 @@ export class Tutor extends Model<TutorAttributes, TutorCreationAttributes> imple
     deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "tutor_maestro_id_key",
-        unique: true,
-        fields: [
-          { name: "maestro_id" },
-        ]
-      },
-      {
         name: "tutor_pkey",
         unique: true,
         fields: [
-          { name: "id" },
+          { name: "maestro_id" },
         ]
       },
     ]

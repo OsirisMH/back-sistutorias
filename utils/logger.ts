@@ -1,20 +1,24 @@
-import { createLogger, format, transports } from 'winston';
+import { createLogger, format, transports, Logger } from 'winston';
 import { es } from 'date-fns/locale';
 import { sync } from 'mkdirp';
 import chalk from 'chalk';
 import dateFnsFormat from 'date-fns/format';
 
+interface ServerLogger extends Logger {
+  server: (message: string) => void;
+};
+
 const dateFormat = (date: Date, formatString: string) => dateFnsFormat(date, formatString, { locale: es });
 
 const color: Record<string, chalk.Chalk> = {
-  info: chalk.blue,
-  warn: chalk.yellow,
-  error: chalk.red,
-  debug: chalk.yellow,
-  verbose: chalk.green,
-  silly: chalk.cyan,
-  server: chalk.green,
-  http: chalk.magenta,
+  info:    chalk.hex('#3498db'), // Información general
+  warn:    chalk.hex('#f39c12'), // Advertencias
+  error:   chalk.hex('#e74c3c'), // Errores críticos
+  debug:   chalk.hex('#ffff72'), // Depuración
+  verbose: chalk.hex('#95a5a6'), // Información detallada
+  silly:   chalk.hex('#34495e'), // Información de menor prioridad
+  server:  chalk.hex('#1abc9c'), // Información del servidor
+  mail:    chalk.hex('#d31400'), // Información de correo electrónico
 }
 
 const consoleFormat = format.printf(({ level, message, timestamp }) => {
@@ -23,7 +27,7 @@ const consoleFormat = format.printf(({ level, message, timestamp }) => {
   const levelColor = color[level] || color.info;
 
   mensaje.push(`[${chalk.gray(fecha)}]`);
-  mensaje.push(`[${levelColor(level.toUpperCase())}]`.padEnd(19, ' ') + ':');
+  mensaje.push(`${`[${levelColor(level.toUpperCase())}]`.padEnd(31, ' ')}:`);
   mensaje.push(chalk.white(`${message}`));
   return mensaje.join(' ');
 });
@@ -89,4 +93,18 @@ const consoleLogger = createLogger({
   ]
 });
 
-export default consoleLogger;
+Object.assign(consoleLogger, {
+  debug: (...params: any[]) => {
+    const fecha = dateFormat(new Date(), 'dd-MM-yyyy HH:mm:ss');
+    let mensaje = '';
+  
+    mensaje += `[${chalk.gray(fecha)}] `;
+    mensaje += `[${color.debug('DEBUG')}]`.padEnd(32, ' ');
+    mensaje += ':';
+  
+    console.log(mensaje, ...params);
+  },
+  server: (message: string) => consoleLogger.log({ level: 'server', message }),
+});
+
+export default consoleLogger as ServerLogger;

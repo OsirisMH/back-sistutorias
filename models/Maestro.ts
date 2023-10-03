@@ -3,13 +3,13 @@ import { DataTypes, Model, Optional } from 'sequelize';
 import type { Calificacion, CalificacionId } from './Calificacion';
 import type { MateriaMaestro, MateriaMaestroId } from './MateriaMaestro';
 import type { Tutor, TutorCreationAttributes, TutorId } from './Tutor';
-import type { Usuario, UsuarioId } from './Usuario';
+import type { Usuario, UsuarioCreationAttributes, UsuarioId } from './Usuario';
 
 export interface MaestroAttributes {
   id: number;
   nombre: string;
   apellido: string;
-  correo?: string;
+  correoElectronico?: string;
   telefono?: string;
   habilitado: boolean;
   usuarioRegistroId: number;
@@ -17,19 +17,18 @@ export interface MaestroAttributes {
   fechaRegistro: Date;
   fechaModificacion?: Date;
   borradoLogico?: Date;
-  nombreCompleto?: string;
 }
 
 export type MaestroPk = "id";
 export type MaestroId = Maestro[MaestroPk];
-export type MaestroOptionalAttributes = "id" | "correo" | "telefono" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
+export type MaestroOptionalAttributes = "id" | "correoElectronico" | "telefono" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type MaestroCreationAttributes = Optional<MaestroAttributes, MaestroOptionalAttributes>;
 
 export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes> implements MaestroAttributes {
   id!: number;
   nombre!: string;
   apellido!: string;
-  correo?: string;
+  correoElectronico?: string;
   telefono?: string;
   habilitado!: boolean;
   usuarioRegistroId!: number;
@@ -67,6 +66,11 @@ export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes>
   getTutor!: Sequelize.HasOneGetAssociationMixin<Tutor>;
   setTutor!: Sequelize.HasOneSetAssociationMixin<Tutor, TutorId>;
   createTutor!: Sequelize.HasOneCreateAssociationMixin<Tutor>;
+  // Maestro hasOne Usuario via maestroId
+  usuario!: Usuario;
+  getUsuario!: Sequelize.HasOneGetAssociationMixin<Usuario>;
+  setUsuario!: Sequelize.HasOneSetAssociationMixin<Usuario, UsuarioId>;
+  createUsuario!: Sequelize.HasOneCreateAssociationMixin<Usuario>;
   // Maestro belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -94,10 +98,11 @@ export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes>
       type: DataTypes.STRING(50),
       allowNull: false
     },
-    correo: {
+    correoElectronico: {
       type: DataTypes.STRING(100),
       allowNull: true,
-      unique: "maestro_correo_key"
+      unique: "maestro_correo_electronico_key",
+      field: 'correo_electronico'
     },
     telefono: {
       type: DataTypes.STRING(10),
@@ -129,7 +134,7 @@ export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes>
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {
@@ -141,18 +146,11 @@ export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes>
       type: DataTypes.DATE,
       allowNull: true,
       field: 'borrado_logico'
-    },
-    nombreCompleto: {
-      type: DataTypes.VIRTUAL,
-      get() {
-        return `${this.nombre} ${this.apellido}`;
-      }
     }
   }, {
     sequelize,
     tableName: 'maestro',
     schema: 'administracion',
-    hasTrigger: true,
     timestamps: true,
     paranoid: true,
     createdAt: 'fechaRegistro',
@@ -160,10 +158,10 @@ export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes>
     deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "maestro_correo_key",
+        name: "maestro_correo_electronico_key",
         unique: true,
         fields: [
-          { name: "correo" },
+          { name: "correo_electronico" },
         ]
       },
       {

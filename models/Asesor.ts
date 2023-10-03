@@ -5,7 +5,6 @@ import type { MateriaAsesorada, MateriaAsesoradaId } from './MateriaAsesorada';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface AsesorAttributes {
-  id: number;
   alumnoId: number;
   horarioLunes?: any[];
   horarioMartes?: any[];
@@ -22,14 +21,14 @@ export interface AsesorAttributes {
   borradoLogico?: Date;
 }
 
-export type AsesorPk = "id";
+export type AsesorPk = "alumnoId";
 export type AsesorId = Asesor[AsesorPk];
 export type AsesorOptionalAttributes = "horarioLunes" | "horarioMartes" | "horarioMiercoles" | "horarioJueves" | "horarioViernes" | "horarioSabado" | "horarioDomingo" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type AsesorCreationAttributes = Optional<AsesorAttributes, AsesorOptionalAttributes>;
 
 export class Asesor extends Model<AsesorAttributes, AsesorCreationAttributes> implements AsesorAttributes {
-  id!: number;
   alumnoId!: number;
+  usuarioId?: number;
   horarioLunes?: any[];
   horarioMartes?: any[];
   horarioMiercoles?: any[];
@@ -61,11 +60,6 @@ export class Asesor extends Model<AsesorAttributes, AsesorCreationAttributes> im
   hasMateriaAsesorada!: Sequelize.HasManyHasAssociationMixin<MateriaAsesorada, MateriaAsesoradaId>;
   hasMateriaAsesoradas!: Sequelize.HasManyHasAssociationsMixin<MateriaAsesorada, MateriaAsesoradaId>;
   countMateriaAsesoradas!: Sequelize.HasManyCountAssociationsMixin;
-  // Asesor belongsTo Usuario via id
-  idUsuario!: Usuario;
-  getIdUsuario!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
-  setIdUsuario!: Sequelize.BelongsToSetAssociationMixin<Usuario, UsuarioId>;
-  createIdUsuario!: Sequelize.BelongsToCreateAssociationMixin<Usuario>;
   // Asesor belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -79,23 +73,14 @@ export class Asesor extends Model<AsesorAttributes, AsesorCreationAttributes> im
 
   static initModel(sequelize: Sequelize.Sequelize): typeof Asesor {
     return Asesor.init({
-    id: {
+    alumnoId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true,
       references: {
-        model: 'usuario',
-        key: 'id'
-      }
-    },
-    alumnoId: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
         model: 'alumno',
         key: 'id'
       },
-      unique: "asesor_alumno_id_key",
       field: 'alumno_id'
     },
     horarioLunes: {
@@ -159,7 +144,7 @@ export class Asesor extends Model<AsesorAttributes, AsesorCreationAttributes> im
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {
@@ -183,17 +168,17 @@ export class Asesor extends Model<AsesorAttributes, AsesorCreationAttributes> im
     deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "asesor_alumno_id_key",
+        name: "asesor_pkey",
         unique: true,
         fields: [
           { name: "alumno_id" },
         ]
       },
       {
-        name: "asesor_pkey",
+        name: "asesor_usuario_id_key",
         unique: true,
         fields: [
-          { name: "id" },
+          { name: "usuario_id" },
         ]
       },
     ]

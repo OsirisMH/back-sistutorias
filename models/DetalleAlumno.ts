@@ -4,7 +4,6 @@ import type { Alumno, AlumnoId } from './Alumno';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface DetalleAlumnoAttributes {
-  id: number;
   alumnoId: number;
   becado: boolean;
   casaDeEstudiante: boolean;
@@ -20,13 +19,12 @@ export interface DetalleAlumnoAttributes {
   borradoLogico?: Date;
 }
 
-export type DetalleAlumnoPk = "id";
+export type DetalleAlumnoPk = "alumnoId";
 export type DetalleAlumnoId = DetalleAlumno[DetalleAlumnoPk];
-export type DetalleAlumnoOptionalAttributes = "id" | "condicionEspecial" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
+export type DetalleAlumnoOptionalAttributes = "condicionEspecial" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type DetalleAlumnoCreationAttributes = Optional<DetalleAlumnoAttributes, DetalleAlumnoOptionalAttributes>;
 
 export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoCreationAttributes> implements DetalleAlumnoAttributes {
-  id!: number;
   alumnoId!: number;
   becado!: boolean;
   casaDeEstudiante!: boolean;
@@ -59,20 +57,14 @@ export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoC
 
   static initModel(sequelize: Sequelize.Sequelize): typeof DetalleAlumno {
     return DetalleAlumno.init({
-    id: {
-      autoIncrement: true,
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      primaryKey: true
-    },
     alumnoId: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      primaryKey: true,
       references: {
         model: 'alumno',
         key: 'id'
       },
-      unique: "detalle_alumno_alumno_id_key",
       field: 'alumno_id'
     },
     becado: {
@@ -133,7 +125,7 @@ export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoC
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {
@@ -157,17 +149,10 @@ export class DetalleAlumno extends Model<DetalleAlumnoAttributes, DetalleAlumnoC
     deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "detalle_alumno_alumno_id_key",
-        unique: true,
-        fields: [
-          { name: "alumno_id" },
-        ]
-      },
-      {
         name: "detalle_alumno_pkey",
         unique: true,
         fields: [
-          { name: "id" },
+          { name: "alumno_id" },
         ]
       },
     ]

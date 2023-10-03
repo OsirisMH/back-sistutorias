@@ -9,6 +9,7 @@ import chalk from 'chalk';
 import healthRoutes from '../routes/health';
 import sessionRoutes from '../routes/auth';
 import userRoutes from '../routes/usuario';
+import alumnoRoutes from '../routes/alumno';
 
 import sequelize from '../database/conexion';
 import { initModels } from './init-models';
@@ -20,7 +21,7 @@ import { Environment } from '../interfaces';
 
 export const db = { ...initModels(sequelize) };
 
-class Server {
+class Servidor {
   private app: Application;
   private port: string;
   private env: Environment | string;
@@ -29,6 +30,7 @@ class Server {
   private apiPaths = {
     auth: '/api/v1/auth',
     usuarios: '/api/v1/usuarios',
+    alumnos: '/api/v1/alumnos',
     health: '/health',
   }
 
@@ -69,7 +71,7 @@ class Server {
   private async dbConnection() {
     try {
       await sequelize.authenticate();
-      logger.log({level: 'server', message: `🔍 Conexión a base de datos: ✅ Exitosa`});
+      logger.log({level: 'server', message: `🔍 Conexión a base de datos ✅ Exitosa`});
       log(false, 'Se ha realizado la conexión a la base de datos con éxito')
     } catch (error: any) {
       log(true, 'Conexión a base de datos', error);
@@ -81,7 +83,7 @@ class Server {
   private async initializeEmailService() {
     try {
       // Configurar el servicio de email
-      Server.mailer = nodemailer.createTransport({
+      Servidor.mailer = nodemailer.createTransport({
         host: 'smtp.gmail.com',
         port: 465,
         secure: true,
@@ -92,7 +94,7 @@ class Server {
       });
 
       // Verificar el servicio de email
-      await Server.mailer.verify();
+      await Servidor.mailer.verify();
 
       logger.log({level: 'server', message: `📧 Servicio de email: ✅ Listo`});
     } catch (error: any) {
@@ -127,6 +129,7 @@ class Server {
     this.app.use(this.apiPaths.health, healthRoutes);
     this.app.use(this.apiPaths.auth, sessionRoutes);
     this.app.use(this.apiPaths.usuarios, userRoutes);
+    this.app.use(this.apiPaths.alumnos, alumnoRoutes);
 
     // Middleware para cachar errores y generar el log
     this.app.use(manejadorError);
@@ -165,4 +168,4 @@ class Server {
   }
 }
 
-export default Server;
+export default Servidor;

@@ -66,7 +66,7 @@ export class TutorGrupo extends Model<TutorGrupoAttributes, TutorGrupoCreationAt
       allowNull: false,
       references: {
         model: 'tutor',
-        key: 'id'
+        key: 'maestro_id'
       },
       field: 'tutor_id'
     },
@@ -106,7 +106,7 @@ export class TutorGrupo extends Model<TutorGrupoAttributes, TutorGrupoCreationAt
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {

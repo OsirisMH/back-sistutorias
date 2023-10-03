@@ -1,7 +1,7 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
-import type { Perfil, PerfilId } from './Perfil';
 import type { PermisoModulo, PermisoModuloId } from './PermisoModulo';
+import type { Rol, RolId } from './Rol';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface ModuloSistemaAttributes {
@@ -41,18 +41,6 @@ export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaC
   getModuloPadre!: Sequelize.BelongsToGetAssociationMixin<ModuloSistema>;
   setModuloPadre!: Sequelize.BelongsToSetAssociationMixin<ModuloSistema, ModuloSistemaId>;
   createModuloPadre!: Sequelize.BelongsToCreateAssociationMixin<ModuloSistema>;
-  // ModuloSistema belongsToMany Perfil via moduloSistemaId and perfilId
-  perfilIdPerfils!: Perfil[];
-  getPerfilIdPerfils!: Sequelize.BelongsToManyGetAssociationsMixin<Perfil>;
-  setPerfilIdPerfils!: Sequelize.BelongsToManySetAssociationsMixin<Perfil, PerfilId>;
-  addPerfilIdPerfil!: Sequelize.BelongsToManyAddAssociationMixin<Perfil, PerfilId>;
-  addPerfilIdPerfils!: Sequelize.BelongsToManyAddAssociationsMixin<Perfil, PerfilId>;
-  createPerfilIdPerfil!: Sequelize.BelongsToManyCreateAssociationMixin<Perfil>;
-  removePerfilIdPerfil!: Sequelize.BelongsToManyRemoveAssociationMixin<Perfil, PerfilId>;
-  removePerfilIdPerfils!: Sequelize.BelongsToManyRemoveAssociationsMixin<Perfil, PerfilId>;
-  hasPerfilIdPerfil!: Sequelize.BelongsToManyHasAssociationMixin<Perfil, PerfilId>;
-  hasPerfilIdPerfils!: Sequelize.BelongsToManyHasAssociationsMixin<Perfil, PerfilId>;
-  countPerfilIdPerfils!: Sequelize.BelongsToManyCountAssociationsMixin;
   // ModuloSistema hasMany PermisoModulo via moduloSistemaId
   permisoModulos!: PermisoModulo[];
   getPermisoModulos!: Sequelize.HasManyGetAssociationsMixin<PermisoModulo>;
@@ -65,6 +53,18 @@ export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaC
   hasPermisoModulo!: Sequelize.HasManyHasAssociationMixin<PermisoModulo, PermisoModuloId>;
   hasPermisoModulos!: Sequelize.HasManyHasAssociationsMixin<PermisoModulo, PermisoModuloId>;
   countPermisoModulos!: Sequelize.HasManyCountAssociationsMixin;
+  // ModuloSistema belongsToMany Rol via moduloSistemaId and rolId
+  rolIdRols!: Rol[];
+  getRolIdRols!: Sequelize.BelongsToManyGetAssociationsMixin<Rol>;
+  setRolIdRols!: Sequelize.BelongsToManySetAssociationsMixin<Rol, RolId>;
+  addRolIdRol!: Sequelize.BelongsToManyAddAssociationMixin<Rol, RolId>;
+  addRolIdRols!: Sequelize.BelongsToManyAddAssociationsMixin<Rol, RolId>;
+  createRolIdRol!: Sequelize.BelongsToManyCreateAssociationMixin<Rol>;
+  removeRolIdRol!: Sequelize.BelongsToManyRemoveAssociationMixin<Rol, RolId>;
+  removeRolIdRols!: Sequelize.BelongsToManyRemoveAssociationsMixin<Rol, RolId>;
+  hasRolIdRol!: Sequelize.BelongsToManyHasAssociationMixin<Rol, RolId>;
+  hasRolIdRols!: Sequelize.BelongsToManyHasAssociationsMixin<Rol, RolId>;
+  countRolIdRols!: Sequelize.BelongsToManyCountAssociationsMixin;
   // ModuloSistema belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -134,7 +134,7 @@ export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaC
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {

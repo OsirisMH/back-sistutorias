@@ -1,47 +1,64 @@
-CREATE TABLE perfil (
+CREATE TABLE rol (
 	id serial PRIMARY KEY,
-  nombre VARCHAR(50) NOT NULL UNIQUE,
+  nombre VARCHAR(50) NOT NULL,
   descripcion VARCHAR(255),
   habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   borrado_logico TIMESTAMPTZ
 );
 
-INSERT INTO perfil (nombre) VALUES ('Administrador');
-INSERT INTO perfil (nombre) VALUES ('Asesor');
+INSERT INTO rol (nombre) VALUES ('Administrador');
+INSERT INTO rol (nombre) VALUES ('Asesor');
+INSERT INTO rol (nombre) VALUES ('Tutor');
+INSERT INTO rol (nombre) VALUES ('Brigadista');
+INSERT INTO rol (nombre) VALUES ('Lector');
 
 CREATE TABLE usuario (
   id serial NOT NULL PRIMARY KEY,
-  username varchar(50) NOT NULL UNIQUE,
+  username varchar(50) NOT NULL,
   password varchar(255) NOT NULL,
-  perfil_id INT NOT NULL,
-  foto_url TEXT,
+  correo_electronico varchar(100) NOT NULL,
+  telefono varchar(10),
+  rol_id INT NOT NULL,
+  foto TEXT,
+  alumno_id INT DEFAULT NULL,
+  maestro_id INT DEFAULT NULL,
   habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   borrado_logico TIMESTAMPTZ,
-  FOREIGN KEY (perfil_id) REFERENCES perfil (id)
+  CONSTRAINT uno_debe_ser_nulo CHECK ((alumno_id IS NULL AND maestro_id IS NOT NULL) OR (alumno_id IS NOT NULL AND maestro_id IS NULL) OR (alumno_id IS NULL AND maestro_id IS NULL)),
+  FOREIGN KEY (rol_id) REFERENCES rol (id)
 );
 
-INSERT INTO usuario (username, password, perfil_id) VALUES ('admin', '$2a$10$aMEN0TBorLC5AtUwLLkd6uFTetymVgfNYr66xj2HL3oo6cd7u419u', 1);
+INSERT INTO usuario (username, password, correo_electronico, rol_id, foto, alumno_id, maestro_id)
+VALUES (
+  'admin',
+  '$2a$10$aMEN0TBorLC5AtUwLLkd6uFTetymVgfNYr66xj2HL3oo6cd7u419u',
+  'o.meza18@info.uas.edu.mx',
+  1,
+  'https://res.cloudinary.com/docordl74/image/upload/f_auto,q_auto/v1/usuarios/default',
+  NULL,
+  NULL
+);
 
 ALTER TABLE usuario ADD COLUMN usuario_registro_id INT DEFAULT 1 REFERENCES usuario (id);
 ALTER TABLE usuario ADD COLUMN usuario_modificacion_id INT REFERENCES usuario (id);
-ALTER TABLE usuario ADD COLUMN fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE usuario ADD COLUMN fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW();
 ALTER TABLE usuario ADD COLUMN fecha_modificacion TIMESTAMPTZ;
 
-ALTER TABLE perfil ADD COLUMN usuario_registro_id INT DEFAULT 1 REFERENCES usuario (id);
-ALTER TABLE perfil ADD COLUMN usuario_modificacion_id INT REFERENCES usuario (id);
-ALTER TABLE perfil ADD COLUMN fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP;
-ALTER TABLE perfil ADD COLUMN fecha_modificacion TIMESTAMPTZ;
+ALTER TABLE rol ADD COLUMN usuario_registro_id INT DEFAULT 1 REFERENCES usuario (id);
+ALTER TABLE rol ADD COLUMN usuario_modificacion_id INT REFERENCES usuario (id);
+ALTER TABLE rol ADD COLUMN fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW();
+ALTER TABLE rol ADD COLUMN fecha_modificacion TIMESTAMPTZ;
 
 CREATE TABLE modulo_sistema (
   id serial PRIMARY KEY,
-  nombre VARCHAR(50) NOT NULL UNIQUE,
+  nombre VARCHAR(50) NOT NULL,
   ruta TEXT UNIQUE,
   icono VARCHAR(50) DEFAULT NULL,
   modulo_padre_id INT DEFAULT NULL,
 	habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (modulo_padre_id) REFERENCES modulo_sistema (id),
@@ -50,16 +67,16 @@ CREATE TABLE modulo_sistema (
 );
 
 CREATE TABLE permiso_modulo (
-  perfil_id INT NOT NULL,
+  rol_id INT NOT NULL,
   modulo_sistema_id INT NOT NULL,
 	habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
-  PRIMARY KEY (perfil_id, modulo_sistema_id),
-  FOREIGN KEY (perfil_id) REFERENCES perfil (id),
+  PRIMARY KEY (rol_id, modulo_sistema_id),
+  FOREIGN KEY (rol_id) REFERENCES rol (id),
   FOREIGN KEY (modulo_sistema_id) REFERENCES modulo_sistema (id),
   FOREIGN KEY (usuario_registro_id) REFERENCES usuario (id),
   FOREIGN KEY (usuario_modificacion_id) REFERENCES usuario (id)
@@ -71,7 +88,7 @@ CREATE TABLE carrera (
 	habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (usuario_registro_id) REFERENCES usuario (id),
@@ -84,14 +101,14 @@ INSERT INTO carrera (nombre, usuario_registro_id) VALUES ('Licenciatura en Infor
 
 CREATE TABLE aula (
   id serial NOT NULL PRIMARY KEY,
-  numero_aula int NOT NULL UNIQUE,
+  numero_aula int NOT NULL,
   modulo varchar(3) NOT NULL,
   piso smallint NOT NULL,
   capacidad int NOT NULL,
   habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   CONSTRAINT uc_aula_unico UNIQUE (numero_aula, modulo, piso),
@@ -109,7 +126,7 @@ CREATE TABLE grupo_academico (
 	habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   CONSTRAINT uc_grupo_unico UNIQUE (numero_grupo, grado, turno, carrera_id),
@@ -121,7 +138,7 @@ CREATE TABLE grupo_academico (
 
 CREATE TABLE alumno (
   id serial NOT NULL PRIMARY KEY,
-  numeroCuenta varchar(10) NOT NULL UNIQUE,
+  numero_cuenta varchar(10) NOT NULL UNIQUE,
   nombre varchar(50) NOT NULL,
   apellido varchar(50) NOT NULL,
   grupo_academico_id int NOT NULL,
@@ -129,11 +146,11 @@ CREATE TABLE alumno (
   anio_ingreso smallint NOT NULL,
   anio_culminacion smallint NOT NULL,
   telefono varchar(15),
-  correo varchar(100) UNIQUE,
+  correo_electronico varchar(100),
 	habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (grupo_academico_id) REFERENCES grupo_academico (id),
@@ -143,8 +160,7 @@ CREATE TABLE alumno (
 );
 
 CREATE TABLE detalle_alumno (
-  id serial NOT NULL PRIMARY KEY,
-  alumno_id int NOT NULL UNIQUE,
+  alumno_id int NOT NULL PRIMARY KEY,
   becado BOOLEAN NOT NULL DEFAULT FALSE,
   casa_de_estudiante BOOLEAN NOT NULL DEFAULT FALSE,
   trabaja BOOLEAN NOT NULL DEFAULT FALSE,
@@ -154,7 +170,7 @@ CREATE TABLE detalle_alumno (
   deportista BOOLEAN NOT NULL DEFAULT FALSE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (alumno_id) REFERENCES alumno (id),
@@ -170,7 +186,7 @@ CREATE TABLE materia (
 	habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (carrera_id) REFERENCES carrera (id),
@@ -182,12 +198,12 @@ CREATE TABLE maestro (
   id serial NOT NULL PRIMARY KEY,
   nombre varchar(50) NOT NULL,
   apellido varchar(50) NOT NULL,
-  correo varchar(100) UNIQUE,
+  correo_electronico varchar(100) UNIQUE,
   telefono varchar(10),
 	habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (usuario_registro_id) REFERENCES usuario (id),
@@ -202,7 +218,7 @@ CREATE TABLE materia_maestro (
   habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (maestro_id) REFERENCES maestro (id),
@@ -222,7 +238,7 @@ CREATE TABLE calificacion (
 	habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (alumno_id) REFERENCES alumno (id),
@@ -233,8 +249,7 @@ CREATE TABLE calificacion (
 );
 
 CREATE TABLE asesor (
-  id INT PRIMARY KEY REFERENCES usuario(id),
-  alumno_id int NOT NULL UNIQUE,
+  alumno_id int NOT NULL PRIMARY KEY,
   horario_lunes tstzrange,
   horario_martes tstzrange,
   horario_miercoles tstzrange,
@@ -245,7 +260,7 @@ CREATE TABLE asesor (
   habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (alumno_id) REFERENCES alumno (id),
@@ -260,22 +275,21 @@ CREATE TABLE materia_asesorada (
   habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
-  FOREIGN KEY (asesor_id) REFERENCES asesor (id),
+  FOREIGN KEY (asesor_id) REFERENCES asesor (alumno_id),
   FOREIGN KEY (materia_id) REFERENCES materia (id),
   FOREIGN KEY (usuario_registro_id) REFERENCES usuario (id),
   FOREIGN KEY (usuario_modificacion_id) REFERENCES usuario (id)
 );
 
 CREATE TABLE tutor (
-  id INT PRIMARY KEY REFERENCES usuario(id),
-  maestro_id int NOT NULL UNIQUE,
+  maestro_id int NOT NULL PRIMARY KEY,
   habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
   FOREIGN KEY (maestro_id) REFERENCES maestro (id),
@@ -286,15 +300,18 @@ CREATE TABLE tutor (
 CREATE TABLE tutor_grupo (
   id serial NOT NULL PRIMARY KEY,
   tutor_id int NOT NULL,
-  grupo_academico_id int NOT NULL UNIQUE,
+  grupo_academico_id int NOT NULL,
   habilitado BOOLEAN NOT NULL DEFAULT TRUE,
   usuario_registro_id INT NOT NULL,
   usuario_modificacion_id INT,
-  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   fecha_modificacion TIMESTAMPTZ,
   borrado_logico TIMESTAMPTZ,
-  FOREIGN KEY (tutor_id) REFERENCES tutor (id),
+  FOREIGN KEY (tutor_id) REFERENCES tutor (maestro_id),
   FOREIGN KEY (grupo_academico_id) REFERENCES grupo_academico (id),
   FOREIGN KEY (usuario_registro_id) REFERENCES usuario (id),
   FOREIGN KEY (usuario_modificacion_id) REFERENCES usuario (id)
 );
+
+ALTER TABLE usuario ADD CONSTRAINT fk_usuario_alumno FOREIGN KEY (alumno_id) REFERENCES alumno (id);
+ALTER TABLE usuario ADD CONSTRAINT fk_usuario_maestro FOREIGN KEY (maestro_id) REFERENCES maestro (id);
