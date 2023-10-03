@@ -1,11 +1,11 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
 import type { ModuloSistema, ModuloSistemaId } from './ModuloSistema';
-import type { Perfil, PerfilId } from './Perfil';
+import type { Rol, RolId } from './Rol';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface PermisoModuloAttributes {
-  perfilId: number;
+  rolId: number;
   moduloSistemaId: number;
   habilitado: boolean;
   usuarioRegistroId: number;
@@ -15,13 +15,13 @@ export interface PermisoModuloAttributes {
   borradoLogico?: Date;
 }
 
-export type PermisoModuloPk = "perfilId" | "moduloSistemaId";
+export type PermisoModuloPk = "rolId" | "moduloSistemaId";
 export type PermisoModuloId = PermisoModulo[PermisoModuloPk];
 export type PermisoModuloOptionalAttributes = "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type PermisoModuloCreationAttributes = Optional<PermisoModuloAttributes, PermisoModuloOptionalAttributes>;
 
 export class PermisoModulo extends Model<PermisoModuloAttributes, PermisoModuloCreationAttributes> implements PermisoModuloAttributes {
-  perfilId!: number;
+  rolId!: number;
   moduloSistemaId!: number;
   habilitado!: boolean;
   usuarioRegistroId!: number;
@@ -35,11 +35,11 @@ export class PermisoModulo extends Model<PermisoModuloAttributes, PermisoModuloC
   getModuloSistema!: Sequelize.BelongsToGetAssociationMixin<ModuloSistema>;
   setModuloSistema!: Sequelize.BelongsToSetAssociationMixin<ModuloSistema, ModuloSistemaId>;
   createModuloSistema!: Sequelize.BelongsToCreateAssociationMixin<ModuloSistema>;
-  // PermisoModulo belongsTo Perfil via perfilId
-  perfil!: Perfil;
-  getPerfil!: Sequelize.BelongsToGetAssociationMixin<Perfil>;
-  setPerfil!: Sequelize.BelongsToSetAssociationMixin<Perfil, PerfilId>;
-  createPerfil!: Sequelize.BelongsToCreateAssociationMixin<Perfil>;
+  // PermisoModulo belongsTo Rol via rolId
+  rol!: Rol;
+  getRol!: Sequelize.BelongsToGetAssociationMixin<Rol>;
+  setRol!: Sequelize.BelongsToSetAssociationMixin<Rol, RolId>;
+  createRol!: Sequelize.BelongsToCreateAssociationMixin<Rol>;
   // PermisoModulo belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;
@@ -53,15 +53,15 @@ export class PermisoModulo extends Model<PermisoModuloAttributes, PermisoModuloC
 
   static initModel(sequelize: Sequelize.Sequelize): typeof PermisoModulo {
     return PermisoModulo.init({
-    perfilId: {
+    rolId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true,
       references: {
-        model: 'perfil',
+        model: 'rol',
         key: 'id'
       },
-      field: 'perfil_id'
+      field: 'rol_id'
     },
     moduloSistemaId: {
       type: DataTypes.INTEGER,
@@ -99,7 +99,7 @@ export class PermisoModulo extends Model<PermisoModuloAttributes, PermisoModuloC
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {
@@ -126,7 +126,7 @@ export class PermisoModulo extends Model<PermisoModuloAttributes, PermisoModuloC
         name: "permiso_modulo_pkey",
         unique: true,
         fields: [
-          { name: "perfil_id" },
+          { name: "rol_id" },
           { name: "modulo_sistema_id" },
         ]
       },

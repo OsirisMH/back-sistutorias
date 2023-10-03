@@ -160,7 +160,7 @@ export class GrupoAcademico extends Model<GrupoAcademicoAttributes, GrupoAcademi
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {

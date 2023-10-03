@@ -1,7 +1,7 @@
 import * as Sequelize from 'sequelize';
 import { DataTypes, Model, Optional } from 'sequelize';
 import type { Alumno, AlumnoId } from './Alumno';
-import type { Asesor, AsesorCreationAttributes, AsesorId } from './Asesor';
+import type { Asesor, AsesorId } from './Asesor';
 import type { Aula, AulaId } from './Aula';
 import type { Calificacion, CalificacionId } from './Calificacion';
 import type { Carrera, CarreraId } from './Carrera';
@@ -12,17 +12,21 @@ import type { Materia, MateriaId } from './Materia';
 import type { MateriaAsesorada, MateriaAsesoradaId } from './MateriaAsesorada';
 import type { MateriaMaestro, MateriaMaestroId } from './MateriaMaestro';
 import type { ModuloSistema, ModuloSistemaId } from './ModuloSistema';
-import type { Perfil, PerfilId } from './Perfil';
 import type { PermisoModulo, PermisoModuloId } from './PermisoModulo';
-import type { Tutor, TutorCreationAttributes, TutorId } from './Tutor';
+import type { Rol, RolId } from './Rol';
+import type { Tutor, TutorId } from './Tutor';
 import type { TutorGrupo, TutorGrupoId } from './TutorGrupo';
 
 export interface UsuarioAttributes {
   id: number;
   username: string;
   password: string;
-  perfilId: number;
-  fotoUrl?: string;
+  correoElectronico: string;
+  telefono?: string;
+  rolId: number;
+  foto?: string;
+  alumnoId?: number;
+  maestroId?: number;
   habilitado: boolean;
   borradoLogico?: Date;
   usuarioRegistroId?: number;
@@ -33,15 +37,19 @@ export interface UsuarioAttributes {
 
 export type UsuarioPk = "id";
 export type UsuarioId = Usuario[UsuarioPk];
-export type UsuarioOptionalAttributes = "id" | "fotoUrl" | "habilitado" | "borradoLogico" | "usuarioRegistroId" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion";
+export type UsuarioOptionalAttributes = "id" | "telefono" | "foto" | "alumnoId" | "maestroId" | "habilitado" | "borradoLogico" | "usuarioRegistroId" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion";
 export type UsuarioCreationAttributes = Optional<UsuarioAttributes, UsuarioOptionalAttributes>;
 
 export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes> implements UsuarioAttributes {
   id!: number;
   username!: string;
   password!: string;
-  perfilId!: number;
-  fotoUrl?: string;
+  correoElectronico!: string;
+  telefono?: string;
+  rolId!: number;
+  foto?: string;
+  alumnoId?: number;
+  maestroId?: number;
   habilitado!: boolean;
   borradoLogico?: Date;
   usuarioRegistroId?: number;
@@ -49,11 +57,21 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   fechaRegistro!: Date;
   fechaModificacion?: Date;
 
-  // Usuario belongsTo Perfil via perfilId
-  perfilPerfil!: Perfil;
-  getPerfilPerfil!: Sequelize.BelongsToGetAssociationMixin<Perfil>;
-  setPerfilPerfil!: Sequelize.BelongsToSetAssociationMixin<Perfil, PerfilId>;
-  createPerfilPerfil!: Sequelize.BelongsToCreateAssociationMixin<Perfil>;
+  // Usuario belongsTo Alumno via alumnoId
+  alumnoAlumno!: Alumno;
+  getAlumnoAlumno!: Sequelize.BelongsToGetAssociationMixin<Alumno>;
+  setAlumnoAlumno!: Sequelize.BelongsToSetAssociationMixin<Alumno, AlumnoId>;
+  createAlumnoAlumno!: Sequelize.BelongsToCreateAssociationMixin<Alumno>;
+  // Usuario belongsTo Maestro via maestroId
+  maestroMaestro!: Maestro;
+  getMaestroMaestro!: Sequelize.BelongsToGetAssociationMixin<Maestro>;
+  setMaestroMaestro!: Sequelize.BelongsToSetAssociationMixin<Maestro, MaestroId>;
+  createMaestroMaestro!: Sequelize.BelongsToCreateAssociationMixin<Maestro>;
+  // Usuario belongsTo Rol via rolId
+  rolRol!: Rol;
+  getRolRol!: Sequelize.BelongsToGetAssociationMixin<Rol>;
+  setRolRol!: Sequelize.BelongsToSetAssociationMixin<Rol, RolId>;
+  createRolRol!: Sequelize.BelongsToCreateAssociationMixin<Rol>;
   // Usuario hasMany Alumno via usuarioModificacionId
   alumnos!: Alumno[];
   getAlumnos!: Sequelize.HasManyGetAssociationsMixin<Alumno>;
@@ -78,23 +96,18 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   hasUsuarioRegistroAlumno!: Sequelize.HasManyHasAssociationMixin<Alumno, AlumnoId>;
   hasUsuarioRegistroAlumnos!: Sequelize.HasManyHasAssociationsMixin<Alumno, AlumnoId>;
   countUsuarioRegistroAlumnos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasOne Asesor via id
-  asesor!: Asesor;
-  getAsesor!: Sequelize.HasOneGetAssociationMixin<Asesor>;
-  setAsesor!: Sequelize.HasOneSetAssociationMixin<Asesor, AsesorId>;
-  createAsesor!: Sequelize.HasOneCreateAssociationMixin<Asesor>;
   // Usuario hasMany Asesor via usuarioModificacionId
-  usuarioModificacionAsesors!: Asesor[];
-  getUsuarioModificacionAsesors!: Sequelize.HasManyGetAssociationsMixin<Asesor>;
-  setUsuarioModificacionAsesors!: Sequelize.HasManySetAssociationsMixin<Asesor, AsesorId>;
-  addUsuarioModificacionAsesor!: Sequelize.HasManyAddAssociationMixin<Asesor, AsesorId>;
-  addUsuarioModificacionAsesors!: Sequelize.HasManyAddAssociationsMixin<Asesor, AsesorId>;
-  createUsuarioModificacionAsesor!: Sequelize.HasManyCreateAssociationMixin<Asesor>;
-  removeUsuarioModificacionAsesor!: Sequelize.HasManyRemoveAssociationMixin<Asesor, AsesorId>;
-  removeUsuarioModificacionAsesors!: Sequelize.HasManyRemoveAssociationsMixin<Asesor, AsesorId>;
-  hasUsuarioModificacionAsesor!: Sequelize.HasManyHasAssociationMixin<Asesor, AsesorId>;
-  hasUsuarioModificacionAsesors!: Sequelize.HasManyHasAssociationsMixin<Asesor, AsesorId>;
-  countUsuarioModificacionAsesors!: Sequelize.HasManyCountAssociationsMixin;
+  asesors!: Asesor[];
+  getAsesors!: Sequelize.HasManyGetAssociationsMixin<Asesor>;
+  setAsesors!: Sequelize.HasManySetAssociationsMixin<Asesor, AsesorId>;
+  addAsesor!: Sequelize.HasManyAddAssociationMixin<Asesor, AsesorId>;
+  addAsesors!: Sequelize.HasManyAddAssociationsMixin<Asesor, AsesorId>;
+  createAsesor!: Sequelize.HasManyCreateAssociationMixin<Asesor>;
+  removeAsesor!: Sequelize.HasManyRemoveAssociationMixin<Asesor, AsesorId>;
+  removeAsesors!: Sequelize.HasManyRemoveAssociationsMixin<Asesor, AsesorId>;
+  hasAsesor!: Sequelize.HasManyHasAssociationMixin<Asesor, AsesorId>;
+  hasAsesors!: Sequelize.HasManyHasAssociationsMixin<Asesor, AsesorId>;
+  countAsesors!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario hasMany Asesor via usuarioRegistroId
   usuarioRegistroAsesors!: Asesor[];
   getUsuarioRegistroAsesors!: Sequelize.HasManyGetAssociationsMixin<Asesor>;
@@ -347,30 +360,6 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   hasUsuarioRegistroModuloSistema!: Sequelize.HasManyHasAssociationMixin<ModuloSistema, ModuloSistemaId>;
   hasUsuarioRegistroModuloSistemas!: Sequelize.HasManyHasAssociationsMixin<ModuloSistema, ModuloSistemaId>;
   countUsuarioRegistroModuloSistemas!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany Perfil via usuarioModificacionId
-  perfils!: Perfil[];
-  getPerfils!: Sequelize.HasManyGetAssociationsMixin<Perfil>;
-  setPerfils!: Sequelize.HasManySetAssociationsMixin<Perfil, PerfilId>;
-  addPerfil!: Sequelize.HasManyAddAssociationMixin<Perfil, PerfilId>;
-  addPerfils!: Sequelize.HasManyAddAssociationsMixin<Perfil, PerfilId>;
-  createPerfil!: Sequelize.HasManyCreateAssociationMixin<Perfil>;
-  removePerfil!: Sequelize.HasManyRemoveAssociationMixin<Perfil, PerfilId>;
-  removePerfils!: Sequelize.HasManyRemoveAssociationsMixin<Perfil, PerfilId>;
-  hasPerfil!: Sequelize.HasManyHasAssociationMixin<Perfil, PerfilId>;
-  hasPerfils!: Sequelize.HasManyHasAssociationsMixin<Perfil, PerfilId>;
-  countPerfils!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasMany Perfil via usuarioRegistroId
-  usuarioRegistroPerfils!: Perfil[];
-  getUsuarioRegistroPerfils!: Sequelize.HasManyGetAssociationsMixin<Perfil>;
-  setUsuarioRegistroPerfils!: Sequelize.HasManySetAssociationsMixin<Perfil, PerfilId>;
-  addUsuarioRegistroPerfil!: Sequelize.HasManyAddAssociationMixin<Perfil, PerfilId>;
-  addUsuarioRegistroPerfils!: Sequelize.HasManyAddAssociationsMixin<Perfil, PerfilId>;
-  createUsuarioRegistroPerfil!: Sequelize.HasManyCreateAssociationMixin<Perfil>;
-  removeUsuarioRegistroPerfil!: Sequelize.HasManyRemoveAssociationMixin<Perfil, PerfilId>;
-  removeUsuarioRegistroPerfils!: Sequelize.HasManyRemoveAssociationsMixin<Perfil, PerfilId>;
-  hasUsuarioRegistroPerfil!: Sequelize.HasManyHasAssociationMixin<Perfil, PerfilId>;
-  hasUsuarioRegistroPerfils!: Sequelize.HasManyHasAssociationsMixin<Perfil, PerfilId>;
-  countUsuarioRegistroPerfils!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario hasMany PermisoModulo via usuarioModificacionId
   permisoModulos!: PermisoModulo[];
   getPermisoModulos!: Sequelize.HasManyGetAssociationsMixin<PermisoModulo>;
@@ -395,23 +384,42 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
   hasUsuarioRegistroPermisoModulo!: Sequelize.HasManyHasAssociationMixin<PermisoModulo, PermisoModuloId>;
   hasUsuarioRegistroPermisoModulos!: Sequelize.HasManyHasAssociationsMixin<PermisoModulo, PermisoModuloId>;
   countUsuarioRegistroPermisoModulos!: Sequelize.HasManyCountAssociationsMixin;
-  // Usuario hasOne Tutor via id
-  tutor!: Tutor;
-  getTutor!: Sequelize.HasOneGetAssociationMixin<Tutor>;
-  setTutor!: Sequelize.HasOneSetAssociationMixin<Tutor, TutorId>;
-  createTutor!: Sequelize.HasOneCreateAssociationMixin<Tutor>;
+  // Usuario hasMany Rol via usuarioModificacionId
+  rols!: Rol[];
+  getRols!: Sequelize.HasManyGetAssociationsMixin<Rol>;
+  setRols!: Sequelize.HasManySetAssociationsMixin<Rol, RolId>;
+  addRol!: Sequelize.HasManyAddAssociationMixin<Rol, RolId>;
+  addRols!: Sequelize.HasManyAddAssociationsMixin<Rol, RolId>;
+  createRol!: Sequelize.HasManyCreateAssociationMixin<Rol>;
+  removeRol!: Sequelize.HasManyRemoveAssociationMixin<Rol, RolId>;
+  removeRols!: Sequelize.HasManyRemoveAssociationsMixin<Rol, RolId>;
+  hasRol!: Sequelize.HasManyHasAssociationMixin<Rol, RolId>;
+  hasRols!: Sequelize.HasManyHasAssociationsMixin<Rol, RolId>;
+  countRols!: Sequelize.HasManyCountAssociationsMixin;
+  // Usuario hasMany Rol via usuarioRegistroId
+  usuarioRegistroRols!: Rol[];
+  getUsuarioRegistroRols!: Sequelize.HasManyGetAssociationsMixin<Rol>;
+  setUsuarioRegistroRols!: Sequelize.HasManySetAssociationsMixin<Rol, RolId>;
+  addUsuarioRegistroRol!: Sequelize.HasManyAddAssociationMixin<Rol, RolId>;
+  addUsuarioRegistroRols!: Sequelize.HasManyAddAssociationsMixin<Rol, RolId>;
+  createUsuarioRegistroRol!: Sequelize.HasManyCreateAssociationMixin<Rol>;
+  removeUsuarioRegistroRol!: Sequelize.HasManyRemoveAssociationMixin<Rol, RolId>;
+  removeUsuarioRegistroRols!: Sequelize.HasManyRemoveAssociationsMixin<Rol, RolId>;
+  hasUsuarioRegistroRol!: Sequelize.HasManyHasAssociationMixin<Rol, RolId>;
+  hasUsuarioRegistroRols!: Sequelize.HasManyHasAssociationsMixin<Rol, RolId>;
+  countUsuarioRegistroRols!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario hasMany Tutor via usuarioModificacionId
-  usuarioModificacionTutors!: Tutor[];
-  getUsuarioModificacionTutors!: Sequelize.HasManyGetAssociationsMixin<Tutor>;
-  setUsuarioModificacionTutors!: Sequelize.HasManySetAssociationsMixin<Tutor, TutorId>;
-  addUsuarioModificacionTutor!: Sequelize.HasManyAddAssociationMixin<Tutor, TutorId>;
-  addUsuarioModificacionTutors!: Sequelize.HasManyAddAssociationsMixin<Tutor, TutorId>;
-  createUsuarioModificacionTutor!: Sequelize.HasManyCreateAssociationMixin<Tutor>;
-  removeUsuarioModificacionTutor!: Sequelize.HasManyRemoveAssociationMixin<Tutor, TutorId>;
-  removeUsuarioModificacionTutors!: Sequelize.HasManyRemoveAssociationsMixin<Tutor, TutorId>;
-  hasUsuarioModificacionTutor!: Sequelize.HasManyHasAssociationMixin<Tutor, TutorId>;
-  hasUsuarioModificacionTutors!: Sequelize.HasManyHasAssociationsMixin<Tutor, TutorId>;
-  countUsuarioModificacionTutors!: Sequelize.HasManyCountAssociationsMixin;
+  tutors!: Tutor[];
+  getTutors!: Sequelize.HasManyGetAssociationsMixin<Tutor>;
+  setTutors!: Sequelize.HasManySetAssociationsMixin<Tutor, TutorId>;
+  addTutor!: Sequelize.HasManyAddAssociationMixin<Tutor, TutorId>;
+  addTutors!: Sequelize.HasManyAddAssociationsMixin<Tutor, TutorId>;
+  createTutor!: Sequelize.HasManyCreateAssociationMixin<Tutor>;
+  removeTutor!: Sequelize.HasManyRemoveAssociationMixin<Tutor, TutorId>;
+  removeTutors!: Sequelize.HasManyRemoveAssociationsMixin<Tutor, TutorId>;
+  hasTutor!: Sequelize.HasManyHasAssociationMixin<Tutor, TutorId>;
+  hasTutors!: Sequelize.HasManyHasAssociationsMixin<Tutor, TutorId>;
+  countTutors!: Sequelize.HasManyCountAssociationsMixin;
   // Usuario hasMany Tutor via usuarioRegistroId
   usuarioRegistroTutors!: Tutor[];
   getUsuarioRegistroTutors!: Sequelize.HasManyGetAssociationsMixin<Tutor>;
@@ -476,19 +484,49 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
       type: DataTypes.STRING(255),
       allowNull: false
     },
-    perfilId: {
+    correoElectronico: {
+      type: DataTypes.STRING(100),
+      allowNull: false,
+      unique: "usuario_correo_electronico_key",
+      field: 'correo_electronico'
+    },
+    telefono: {
+      type: DataTypes.STRING(10),
+      allowNull: true,
+      unique: "usuario_telefono_key"
+    },
+    rolId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'perfil',
+        model: 'rol',
         key: 'id'
       },
-      field: 'perfil_id'
+      field: 'rol_id'
     },
-    fotoUrl: {
+    foto: {
       type: DataTypes.TEXT,
+      allowNull: true
+    },
+    alumnoId: {
+      type: DataTypes.INTEGER,
       allowNull: true,
-      field: 'foto_url'
+      references: {
+        model: 'alumno',
+        key: 'id'
+      },
+      unique: "usuario_alumno_id_key",
+      field: 'alumno_id'
+    },
+    maestroId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'maestro',
+        key: 'id'
+      },
+      unique: "usuario_maestro_id_key",
+      field: 'maestro_id'
     },
     habilitado: {
       type: DataTypes.BOOLEAN,
@@ -522,7 +560,7 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {
@@ -541,10 +579,38 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
     deletedAt: 'borradoLogico',
     indexes: [
       {
+        name: "usuario_alumno_id_key",
+        unique: true,
+        fields: [
+          { name: "alumno_id" },
+        ]
+      },
+      {
+        name: "usuario_correo_electronico_key",
+        unique: true,
+        fields: [
+          { name: "correo_electronico" },
+        ]
+      },
+      {
+        name: "usuario_maestro_id_key",
+        unique: true,
+        fields: [
+          { name: "maestro_id" },
+        ]
+      },
+      {
         name: "usuario_pkey",
         unique: true,
         fields: [
           { name: "id" },
+        ]
+      },
+      {
+        name: "usuario_telefono_key",
+        unique: true,
+        fields: [
+          { name: "telefono" },
         ]
       },
       {

@@ -23,10 +23,10 @@ import { MateriaMaestro as _MateriaMaestro } from "./MateriaMaestro";
 import type { MateriaMaestroAttributes, MateriaMaestroCreationAttributes } from "./MateriaMaestro";
 import { ModuloSistema as _ModuloSistema } from "./ModuloSistema";
 import type { ModuloSistemaAttributes, ModuloSistemaCreationAttributes } from "./ModuloSistema";
-import { Perfil as _Perfil } from "./Perfil";
-import type { PerfilAttributes, PerfilCreationAttributes } from "./Perfil";
 import { PermisoModulo as _PermisoModulo } from "./PermisoModulo";
 import type { PermisoModuloAttributes, PermisoModuloCreationAttributes } from "./PermisoModulo";
+import { Rol as _Rol } from "./Rol";
+import type { RolAttributes, RolCreationAttributes } from "./Rol";
 import { Tutor as _Tutor } from "./Tutor";
 import type { TutorAttributes, TutorCreationAttributes } from "./Tutor";
 import { TutorGrupo as _TutorGrupo } from "./TutorGrupo";
@@ -47,8 +47,8 @@ export {
   _MateriaAsesorada as MateriaAsesorada,
   _MateriaMaestro as MateriaMaestro,
   _ModuloSistema as ModuloSistema,
-  _Perfil as Perfil,
   _PermisoModulo as PermisoModulo,
+  _Rol as Rol,
   _Tutor as Tutor,
   _TutorGrupo as TutorGrupo,
   _Usuario as Usuario,
@@ -79,10 +79,10 @@ export type {
   MateriaMaestroCreationAttributes,
   ModuloSistemaAttributes,
   ModuloSistemaCreationAttributes,
-  PerfilAttributes,
-  PerfilCreationAttributes,
   PermisoModuloAttributes,
   PermisoModuloCreationAttributes,
+  RolAttributes,
+  RolCreationAttributes,
   TutorAttributes,
   TutorCreationAttributes,
   TutorGrupoAttributes,
@@ -104,20 +104,22 @@ export function initModels(sequelize: Sequelize) {
   const MateriaAsesorada = _MateriaAsesorada.initModel(sequelize);
   const MateriaMaestro = _MateriaMaestro.initModel(sequelize);
   const ModuloSistema = _ModuloSistema.initModel(sequelize);
-  const Perfil = _Perfil.initModel(sequelize);
   const PermisoModulo = _PermisoModulo.initModel(sequelize);
+  const Rol = _Rol.initModel(sequelize);
   const Tutor = _Tutor.initModel(sequelize);
   const TutorGrupo = _TutorGrupo.initModel(sequelize);
   const Usuario = _Usuario.initModel(sequelize);
 
-  ModuloSistema.belongsToMany(Perfil, { as: 'perfilIdPerfils', through: PermisoModulo, foreignKey: "moduloSistemaId", otherKey: "perfilId" });
-  Perfil.belongsToMany(ModuloSistema, { as: 'moduloSistemaIdModuloSistemas', through: PermisoModulo, foreignKey: "perfilId", otherKey: "moduloSistemaId" });
+  ModuloSistema.belongsToMany(Rol, { as: 'rolIdRols', through: PermisoModulo, foreignKey: "moduloSistemaId", otherKey: "rolId" });
+  Rol.belongsToMany(ModuloSistema, { as: 'moduloSistemaIdModuloSistemas', through: PermisoModulo, foreignKey: "rolId", otherKey: "moduloSistemaId" });
   Asesor.belongsTo(Alumno, { as: "alumno", foreignKey: "alumnoId"});
   Alumno.hasOne(Asesor, { as: "asesor", foreignKey: "alumnoId"});
   Calificacion.belongsTo(Alumno, { as: "alumno", foreignKey: "alumnoId"});
   Alumno.hasMany(Calificacion, { as: "calificacions", foreignKey: "alumnoId"});
   DetalleAlumno.belongsTo(Alumno, { as: "alumno", foreignKey: "alumnoId"});
   Alumno.hasOne(DetalleAlumno, { as: "detalleAlumno", foreignKey: "alumnoId"});
+  Usuario.belongsTo(Alumno, { as: "alumno", foreignKey: "alumnoId"});
+  Alumno.hasOne(Usuario, { as: "usuario", foreignKey: "alumnoId"});
   MateriaAsesorada.belongsTo(Asesor, { as: "asesor", foreignKey: "asesorId"});
   Asesor.hasMany(MateriaAsesorada, { as: "materiaAsesoradas", foreignKey: "asesorId"});
   GrupoAcademico.belongsTo(Aula, { as: "aula", foreignKey: "aulaId"});
@@ -140,6 +142,8 @@ export function initModels(sequelize: Sequelize) {
   Maestro.hasMany(MateriaMaestro, { as: "materiaMaestros", foreignKey: "maestroId"});
   Tutor.belongsTo(Maestro, { as: "maestro", foreignKey: "maestroId"});
   Maestro.hasOne(Tutor, { as: "tutor", foreignKey: "maestroId"});
+  Usuario.belongsTo(Maestro, { as: "maestro", foreignKey: "maestroId"});
+  Maestro.hasOne(Usuario, { as: "usuario", foreignKey: "maestroId"});
   Calificacion.belongsTo(Materia, { as: "materium", foreignKey: "materiaId"});
   Materia.hasMany(Calificacion, { as: "calificacions", foreignKey: "materiaId"});
   MateriaAsesorada.belongsTo(Materia, { as: "materium", foreignKey: "materiaId"});
@@ -150,20 +154,18 @@ export function initModels(sequelize: Sequelize) {
   ModuloSistema.hasMany(ModuloSistema, { as: "moduloSistemas", foreignKey: "moduloPadreId"});
   PermisoModulo.belongsTo(ModuloSistema, { as: "moduloSistema", foreignKey: "moduloSistemaId"});
   ModuloSistema.hasMany(PermisoModulo, { as: "permisoModulos", foreignKey: "moduloSistemaId"});
-  PermisoModulo.belongsTo(Perfil, { as: "perfil", foreignKey: "perfilId"});
-  Perfil.hasMany(PermisoModulo, { as: "permisoModulos", foreignKey: "perfilId"});
-  Usuario.belongsTo(Perfil, { as: "perfil", foreignKey: "perfilId"});
-  Perfil.hasMany(Usuario, { as: "usuarios", foreignKey: "perfilId"});
+  PermisoModulo.belongsTo(Rol, { as: "rol", foreignKey: "rolId"});
+  Rol.hasMany(PermisoModulo, { as: "permisoModulos", foreignKey: "rolId"});
+  Usuario.belongsTo(Rol, { as: "rol", foreignKey: "rolId"});
+  Rol.hasMany(Usuario, { as: "usuarios", foreignKey: "rolId"});
   TutorGrupo.belongsTo(Tutor, { as: "tutor", foreignKey: "tutorId"});
   Tutor.hasMany(TutorGrupo, { as: "tutorGrupos", foreignKey: "tutorId"});
   Alumno.belongsTo(Usuario, { as: "usuarioModificacion", foreignKey: "usuarioModificacionId"});
   Usuario.hasMany(Alumno, { as: "alumnos", foreignKey: "usuarioModificacionId"});
   Alumno.belongsTo(Usuario, { as: "usuarioRegistro", foreignKey: "usuarioRegistroId"});
   Usuario.hasMany(Alumno, { as: "usuarioRegistroAlumnos", foreignKey: "usuarioRegistroId"});
-  Asesor.belongsTo(Usuario, { as: "idUsuario", foreignKey: "id"});
-  Usuario.hasOne(Asesor, { as: "asesor", foreignKey: "id"});
   Asesor.belongsTo(Usuario, { as: "usuarioModificacion", foreignKey: "usuarioModificacionId"});
-  Usuario.hasMany(Asesor, { as: "usuarioModificacionAsesors", foreignKey: "usuarioModificacionId"});
+  Usuario.hasMany(Asesor, { as: "asesors", foreignKey: "usuarioModificacionId"});
   Asesor.belongsTo(Usuario, { as: "usuarioRegistro", foreignKey: "usuarioRegistroId"});
   Usuario.hasMany(Asesor, { as: "usuarioRegistroAsesors", foreignKey: "usuarioRegistroId"});
   Aula.belongsTo(Usuario, { as: "usuarioModificacion", foreignKey: "usuarioModificacionId"});
@@ -206,18 +208,16 @@ export function initModels(sequelize: Sequelize) {
   Usuario.hasMany(ModuloSistema, { as: "moduloSistemas", foreignKey: "usuarioModificacionId"});
   ModuloSistema.belongsTo(Usuario, { as: "usuarioRegistro", foreignKey: "usuarioRegistroId"});
   Usuario.hasMany(ModuloSistema, { as: "usuarioRegistroModuloSistemas", foreignKey: "usuarioRegistroId"});
-  Perfil.belongsTo(Usuario, { as: "usuarioModificacion", foreignKey: "usuarioModificacionId"});
-  Usuario.hasMany(Perfil, { as: "perfils", foreignKey: "usuarioModificacionId"});
-  Perfil.belongsTo(Usuario, { as: "usuarioRegistro", foreignKey: "usuarioRegistroId"});
-  Usuario.hasMany(Perfil, { as: "usuarioRegistroPerfils", foreignKey: "usuarioRegistroId"});
   PermisoModulo.belongsTo(Usuario, { as: "usuarioModificacion", foreignKey: "usuarioModificacionId"});
   Usuario.hasMany(PermisoModulo, { as: "permisoModulos", foreignKey: "usuarioModificacionId"});
   PermisoModulo.belongsTo(Usuario, { as: "usuarioRegistro", foreignKey: "usuarioRegistroId"});
   Usuario.hasMany(PermisoModulo, { as: "usuarioRegistroPermisoModulos", foreignKey: "usuarioRegistroId"});
-  Tutor.belongsTo(Usuario, { as: "idUsuario", foreignKey: "id"});
-  Usuario.hasOne(Tutor, { as: "tutor", foreignKey: "id"});
+  Rol.belongsTo(Usuario, { as: "usuarioModificacion", foreignKey: "usuarioModificacionId"});
+  Usuario.hasMany(Rol, { as: "rols", foreignKey: "usuarioModificacionId"});
+  Rol.belongsTo(Usuario, { as: "usuarioRegistro", foreignKey: "usuarioRegistroId"});
+  Usuario.hasMany(Rol, { as: "usuarioRegistroRols", foreignKey: "usuarioRegistroId"});
   Tutor.belongsTo(Usuario, { as: "usuarioModificacion", foreignKey: "usuarioModificacionId"});
-  Usuario.hasMany(Tutor, { as: "usuarioModificacionTutors", foreignKey: "usuarioModificacionId"});
+  Usuario.hasMany(Tutor, { as: "tutors", foreignKey: "usuarioModificacionId"});
   Tutor.belongsTo(Usuario, { as: "usuarioRegistro", foreignKey: "usuarioRegistroId"});
   Usuario.hasMany(Tutor, { as: "usuarioRegistroTutors", foreignKey: "usuarioRegistroId"});
   TutorGrupo.belongsTo(Usuario, { as: "usuarioModificacion", foreignKey: "usuarioModificacionId"});
@@ -242,8 +242,8 @@ export function initModels(sequelize: Sequelize) {
     MateriaAsesorada: MateriaAsesorada,
     MateriaMaestro: MateriaMaestro,
     ModuloSistema: ModuloSistema,
-    Perfil: Perfil,
     PermisoModulo: PermisoModulo,
+    Rol: Rol,
     Tutor: Tutor,
     TutorGrupo: TutorGrupo,
     Usuario: Usuario,

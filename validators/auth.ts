@@ -1,4 +1,4 @@
-import { PASSWORD_OBLIGATORIO, PASSWORD_STRING, USERNAME_OBLIGATORIO, USERNAME_STRING } from "../config/mensajes";
+import { PASSWORD_OBLIGATORIO, PASSWORD_STRING, USERNAME_OBLIGATORIO, USERNAME_STRING } from '../config/mensajes';
 
 export const loginSchema = {
   username: {

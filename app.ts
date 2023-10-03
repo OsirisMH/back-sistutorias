@@ -1,11 +1,11 @@
 /// <reference path="./global.d.ts" />
-import consoleLogger from './utils/logger';
-global.logger = consoleLogger;
+import 'dotenv/config';
+import logger from './utils/logger';
+import 'dotenv/config';
 
-import dotenv from 'dotenv';
-dotenv.config();
+global.logger = logger;
 
-import Server from './models/Server';
+import Servidor from './models/Servidor';
 
-const server = new Server();
-server.init();
+const servidor = new Servidor();
+servidor.init();

@@ -5,11 +5,11 @@ import type { Calificacion, CalificacionId } from './Calificacion';
 import type { Carrera, CarreraId } from './Carrera';
 import type { DetalleAlumno, DetalleAlumnoCreationAttributes, DetalleAlumnoId } from './DetalleAlumno';
 import type { GrupoAcademico, GrupoAcademicoId } from './GrupoAcademico';
-import type { Usuario, UsuarioId } from './Usuario';
+import type { Usuario, UsuarioCreationAttributes, UsuarioId } from './Usuario';
 
 export interface AlumnoAttributes {
   id: number;
-  numerocuenta: string;
+  numeroCuenta: string;
   nombre: string;
   apellido: string;
   grupoAcademicoId: number;
@@ -17,24 +17,23 @@ export interface AlumnoAttributes {
   anioIngreso: number;
   anioCulminacion: number;
   telefono?: string;
-  correo?: string;
+  correoElectronico?: string;
   habilitado: boolean;
   usuarioRegistroId: number;
   usuarioModificacionId?: number;
   fechaRegistro: Date;
   fechaModificacion?: Date;
   borradoLogico?: Date;
-  nombreCompleto?: string;
 }
 
 export type AlumnoPk = "id";
 export type AlumnoId = Alumno[AlumnoPk];
-export type AlumnoOptionalAttributes = "id" | "telefono" | "correo" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
+export type AlumnoOptionalAttributes = "id" | "telefono" | "correoElectronico" | "habilitado" | "usuarioModificacionId" | "fechaRegistro" | "fechaModificacion" | "borradoLogico";
 export type AlumnoCreationAttributes = Optional<AlumnoAttributes, AlumnoOptionalAttributes>;
 
 export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> implements AlumnoAttributes {
   id!: number;
-  numerocuenta!: string;
+  numeroCuenta!: string;
   nombre!: string;
   apellido!: string;
   grupoAcademicoId!: number;
@@ -42,7 +41,7 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
   anioIngreso!: number;
   anioCulminacion!: number;
   telefono?: string;
-  correo?: string;
+  correoElectronico?: string;
   habilitado!: boolean;
   usuarioRegistroId!: number;
   usuarioModificacionId?: number;
@@ -72,6 +71,11 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
   getDetalleAlumno!: Sequelize.HasOneGetAssociationMixin<DetalleAlumno>;
   setDetalleAlumno!: Sequelize.HasOneSetAssociationMixin<DetalleAlumno, DetalleAlumnoId>;
   createDetalleAlumno!: Sequelize.HasOneCreateAssociationMixin<DetalleAlumno>;
+  // Alumno hasOne Usuario via alumnoId
+  usuario!: Usuario;
+  getUsuario!: Sequelize.HasOneGetAssociationMixin<Usuario>;
+  setUsuario!: Sequelize.HasOneSetAssociationMixin<Usuario, UsuarioId>;
+  createUsuario!: Sequelize.HasOneCreateAssociationMixin<Usuario>;
   // Alumno belongsTo Carrera via carreraId
   carrera!: Carrera;
   getCarrera!: Sequelize.BelongsToGetAssociationMixin<Carrera>;
@@ -101,10 +105,11 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
       allowNull: false,
       primaryKey: true
     },
-    numerocuenta: {
+    numeroCuenta: {
       type: DataTypes.STRING(10),
       allowNull: false,
-      unique: "alumno_numerocuenta_key"
+      unique: "alumno_numero_cuenta_key",
+      field: 'numero_cuenta'
     },
     nombre: {
       type: DataTypes.STRING(50),
@@ -146,10 +151,11 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
       type: DataTypes.STRING(15),
       allowNull: true
     },
-    correo: {
+    correoElectronico: {
       type: DataTypes.STRING(100),
       allowNull: true,
-      unique: "alumno_correo_key"
+      unique: "alumno_correo_electronico_key",
+      field: 'correo_electronico'
     },
     habilitado: {
       type: DataTypes.BOOLEAN,
@@ -177,7 +183,7 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {
@@ -189,18 +195,11 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
       type: DataTypes.DATE,
       allowNull: true,
       field: 'borrado_logico'
-    },
-    nombreCompleto: {
-      type: DataTypes.VIRTUAL,
-      get() {
-        return `${this.nombre} ${this.apellido}`;
-      }
     }
   }, {
     sequelize,
     tableName: 'alumno',
     schema: 'administracion',
-    hasTrigger: true,
     timestamps: true,
     paranoid: true,
     createdAt: 'fechaRegistro',
@@ -208,17 +207,17 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
     deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "alumno_correo_key",
+        name: "alumno_correo_electronico_key",
         unique: true,
         fields: [
-          { name: "correo" },
+          { name: "correo_electronico" },
         ]
       },
       {
-        name: "alumno_numerocuenta_key",
+        name: "alumno_numero_cuenta_key",
         unique: true,
         fields: [
-          { name: "numerocuenta" },
+          { name: "numero_cuenta" },
         ]
       },
       {

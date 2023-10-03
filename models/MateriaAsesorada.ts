@@ -66,7 +66,7 @@ export class MateriaAsesorada extends Model<MateriaAsesoradaAttributes, MateriaA
       allowNull: false,
       references: {
         model: 'asesor',
-        key: 'id'
+        key: 'alumno_id'
       },
       field: 'asesor_id'
     },
@@ -105,7 +105,7 @@ export class MateriaAsesorada extends Model<MateriaAsesoradaAttributes, MateriaA
     fechaRegistro: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'),
+      defaultValue: Sequelize.Sequelize.fn('now'),
       field: 'fecha_registro'
     },
     fechaModificacion: {

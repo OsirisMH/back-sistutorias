@@ -3,7 +3,7 @@ import { Op } from 'sequelize';
 import bcrypt from 'bcrypt';
 
 import { CREDENCIALES_INVALIDAS } from '../config/mensajes';
-import { db } from '../models/Server';
+import { db } from '../models/Servidor';
 import { generarJWT } from '../utils/jwt';
 
 import { RequestWithSession, IniciarSesionBody, UsuarioEnToken } from '../interfaces';
@@ -11,51 +11,57 @@ import { RequestWithSession, IniciarSesionBody, UsuarioEnToken } from '../interf
 export const iniciarSesion = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username, password = '' } = req.body as IniciarSesionBody;
-    const correo = username;
+    const correoElectronico = username;
     const telefono = username;
 
     const usuarioBD = await db.Usuario.findOne({
-      attributes: {
-        exclude: ['usuarioRegistroId', 'fechaRegistro', 'usuarioModificacionId', 'fechaModificacion', 'habilitado', 'borradoLogico'],
-      },
+      attributes: ['id', 'username', 'password', 'correoElectronico', 'telefono', 'foto'],
       include: [
         {
-          required: false,
-          model: db.Asesor,
-          as: 'asesor',
-          attributes: ['id'],
+          model: db.Rol,
+          as: 'rol',
+          attributes: ['id', 'nombre'],
           where: { habilitado: true },
-          include: [{
-            required: false,
-            model: db.Alumno,
-            as: 'alumno',
-            attributes: ['id', 'correo', 'telefono'],
-            where: { habilitado: true },
-          }],
         },
         {
           required: false,
-          model: db.Tutor,
-          as: 'tutor',
-          attributes: ['id'],
+          model: db.Alumno,
+          as: 'alumno',
+          attributes: ['id', 'nombre', 'apellido'],
           where: { habilitado: true },
-          include: [{
-            required: false,
-            model: db.Maestro,
-            as: 'maestro',
-            attributes: ['id', 'correo', 'telefono'],
-            where: { habilitado: true },
-          }],
+          // include: [{
+          //   required: false,
+          //   model: db.Alumno,
+          //   as: 'alumno',
+          //   attributes: {
+          //     exclude: ['fechaModificacion', 'fechaRegistro', 'usuarioModificacionId', 'usuarioRegistroId', 'habilitado']
+          //   },
+          //   where: { habilitado: true },
+          // }],
+        },
+        {
+          required: false,
+          model: db.Maestro,
+          as: 'maestro',
+          attributes: ['id', 'nombre', 'apellido'],
+          where: { habilitado: true },
+          // include: [{
+          //   required: false,
+          //   model: db.Maestro,
+          //   as: 'maestro',
+          //   attributes: {
+          //     exclude: ['fechaModificacion', 'fechaRegistro', 'usuarioModificacionId', 'usuarioRegistroId', 'habilitado']
+          //   },
+          //   where: { habilitado: true },
+          // }],
         },
       ],
       where: {
         habilitado: true,
         [Op.or]: [
+          { correoElectronico },
+          { telefono },
           { username },
-          { '$tutor.maestro.correo$': correo },
-          { '$tutor.maestro.telefono$': telefono },
-          { '$asesor.alumno.correo$': correo },
-          { '$asesor.alumno.telefono$': telefono },
         ],
       },
     });
@@ -86,37 +92,45 @@ export const validarSesion = async (req: RequestWithSession, res: Response, next
     const { id } = req.sesion.usuario as UsuarioEnToken; 
 
     const usuarioBD = await db.Usuario.findOne({
-      attributes: {
-        exclude: ['password', 'usuarioRegistroId', 'fechaRegistro', 'usuarioModificacionId', 'fechaModificacion', 'habilitado', 'borradoLogico'],
-      },
+      attributes: ['id', 'username', 'password', 'correoElectronico', 'telefono', 'foto'],
       include: [
         {
-          required: false,
-          model: db.Asesor,
-          as: 'asesor',
-          attributes: ['id'],
+          model: db.Rol,
+          as: 'rol',
+          attributes: ['id', 'nombre'],
           where: { habilitado: true },
-          include: [{
-            required: false,
-            model: db.Alumno,
-            as: 'alumno',
-            attributes: ['id', 'correo', 'telefono'],
-            where: { habilitado: true },
-          }],
         },
         {
           required: false,
-          model: db.Tutor,
-          as: 'tutor',
-          attributes: ['id'],
+          model: db.Alumno,
+          as: 'alumno',
+          attributes: ['id', 'nombre', 'apellido'],
           where: { habilitado: true },
-          include: [{
-            required: false,
-            model: db.Maestro,
-            as: 'maestro',
-            attributes: ['id', 'correo', 'telefono'],
-            where: { habilitado: true },
-          }],
+          // include: [{
+          //   required: false,
+          //   model: db.Alumno,
+          //   as: 'alumno',
+          //   attributes: {
+          //     exclude: ['fechaModificacion', 'fechaRegistro', 'usuarioModificacionId', 'usuarioRegistroId', 'habilitado']
+          //   },
+          //   where: { habilitado: true },
+          // }],
+        },
+        {
+          required: false,
+          model: db.Maestro,
+          as: 'maestro',
+          attributes: ['id', 'nombre', 'apellido'],
+          where: { habilitado: true },
+          // include: [{
+          //   required: false,
+          //   model: db.Maestro,
+          //   as: 'maestro',
+          //   attributes: {
+          //     exclude: ['fechaModificacion', 'fechaRegistro', 'usuarioModificacionId', 'usuarioRegistroId', 'habilitado']
+          //   },
+          //   where: { habilitado: true },
+          // }],
         },
       ],
       where: { id, habilitado: true },
