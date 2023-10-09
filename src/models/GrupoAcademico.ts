@@ -4,7 +4,7 @@ import type { Alumno, AlumnoId } from './Alumno';
 import type { Aula, AulaId } from './Aula';
 import type { Carrera, CarreraId } from './Carrera';
 import type { MateriaMaestro, MateriaMaestroId } from './MateriaMaestro';
-import type { TutorGrupo, TutorGrupoCreationAttributes, TutorGrupoId } from './TutorGrupo';
+import type { TutorGrupo, TutorGrupoId } from './TutorGrupo';
 import type { Usuario, UsuarioId } from './Usuario';
 
 export interface GrupoAcademicoAttributes {
@@ -75,11 +75,18 @@ export class GrupoAcademico extends Model<GrupoAcademicoAttributes, GrupoAcademi
   hasMateriaMaestro!: Sequelize.HasManyHasAssociationMixin<MateriaMaestro, MateriaMaestroId>;
   hasMateriaMaestros!: Sequelize.HasManyHasAssociationsMixin<MateriaMaestro, MateriaMaestroId>;
   countMateriaMaestros!: Sequelize.HasManyCountAssociationsMixin;
-  // GrupoAcademico hasOne TutorGrupo via grupoAcademicoId
-  tutorGrupo!: TutorGrupo;
-  getTutorGrupo!: Sequelize.HasOneGetAssociationMixin<TutorGrupo>;
-  setTutorGrupo!: Sequelize.HasOneSetAssociationMixin<TutorGrupo, TutorGrupoId>;
-  createTutorGrupo!: Sequelize.HasOneCreateAssociationMixin<TutorGrupo>;
+  // GrupoAcademico hasMany TutorGrupo via grupoAcademicoId
+  tutorGrupos!: TutorGrupo[];
+  getTutorGrupos!: Sequelize.HasManyGetAssociationsMixin<TutorGrupo>;
+  setTutorGrupos!: Sequelize.HasManySetAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  addTutorGrupo!: Sequelize.HasManyAddAssociationMixin<TutorGrupo, TutorGrupoId>;
+  addTutorGrupos!: Sequelize.HasManyAddAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  createTutorGrupo!: Sequelize.HasManyCreateAssociationMixin<TutorGrupo>;
+  removeTutorGrupo!: Sequelize.HasManyRemoveAssociationMixin<TutorGrupo, TutorGrupoId>;
+  removeTutorGrupos!: Sequelize.HasManyRemoveAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  hasTutorGrupo!: Sequelize.HasManyHasAssociationMixin<TutorGrupo, TutorGrupoId>;
+  hasTutorGrupos!: Sequelize.HasManyHasAssociationsMixin<TutorGrupo, TutorGrupoId>;
+  countTutorGrupos!: Sequelize.HasManyCountAssociationsMixin;
   // GrupoAcademico belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;

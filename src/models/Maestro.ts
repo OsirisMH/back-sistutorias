@@ -3,7 +3,7 @@ import { DataTypes, Model, Optional } from 'sequelize';
 import type { Calificacion, CalificacionId } from './Calificacion';
 import type { MateriaMaestro, MateriaMaestroId } from './MateriaMaestro';
 import type { Tutor, TutorCreationAttributes, TutorId } from './Tutor';
-import type { Usuario, UsuarioCreationAttributes, UsuarioId } from './Usuario';
+import type { Usuario, UsuarioId } from './Usuario';
 
 export interface MaestroAttributes {
   id: number;
@@ -66,11 +66,18 @@ export class Maestro extends Model<MaestroAttributes, MaestroCreationAttributes>
   getTutor!: Sequelize.HasOneGetAssociationMixin<Tutor>;
   setTutor!: Sequelize.HasOneSetAssociationMixin<Tutor, TutorId>;
   createTutor!: Sequelize.HasOneCreateAssociationMixin<Tutor>;
-  // Maestro hasOne Usuario via maestroId
-  usuario!: Usuario;
-  getUsuario!: Sequelize.HasOneGetAssociationMixin<Usuario>;
-  setUsuario!: Sequelize.HasOneSetAssociationMixin<Usuario, UsuarioId>;
-  createUsuario!: Sequelize.HasOneCreateAssociationMixin<Usuario>;
+  // Maestro hasMany Usuario via maestroId
+  usuarios!: Usuario[];
+  getUsuarios!: Sequelize.HasManyGetAssociationsMixin<Usuario>;
+  setUsuarios!: Sequelize.HasManySetAssociationsMixin<Usuario, UsuarioId>;
+  addUsuario!: Sequelize.HasManyAddAssociationMixin<Usuario, UsuarioId>;
+  addUsuarios!: Sequelize.HasManyAddAssociationsMixin<Usuario, UsuarioId>;
+  createUsuario!: Sequelize.HasManyCreateAssociationMixin<Usuario>;
+  removeUsuario!: Sequelize.HasManyRemoveAssociationMixin<Usuario, UsuarioId>;
+  removeUsuarios!: Sequelize.HasManyRemoveAssociationsMixin<Usuario, UsuarioId>;
+  hasUsuario!: Sequelize.HasManyHasAssociationMixin<Usuario, UsuarioId>;
+  hasUsuarios!: Sequelize.HasManyHasAssociationsMixin<Usuario, UsuarioId>;
+  countUsuarios!: Sequelize.HasManyCountAssociationsMixin;
   // Maestro belongsTo Usuario via usuarioModificacionId
   usuarioModificacion!: Usuario;
   getUsuarioModificacion!: Sequelize.BelongsToGetAssociationMixin<Usuario>;

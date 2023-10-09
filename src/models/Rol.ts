@@ -89,8 +89,7 @@ export class Rol extends Model<RolAttributes, RolCreationAttributes> implements 
     },
     nombre: {
       type: DataTypes.STRING(50),
-      allowNull: false,
-      unique: "rol_nombre_key"
+      allowNull: false
     },
     descripcion: {
       type: DataTypes.STRING(255),
@@ -146,13 +145,6 @@ export class Rol extends Model<RolAttributes, RolCreationAttributes> implements 
     updatedAt: 'fechaModificacion',
     deletedAt: 'borradoLogico',
     indexes: [
-      {
-        name: "rol_nombre_key",
-        unique: true,
-        fields: [
-          { name: "nombre" },
-        ]
-      },
       {
         name: "rol_pkey",
         unique: true,

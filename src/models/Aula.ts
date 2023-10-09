@@ -136,13 +136,6 @@ export class Aula extends Model<AulaAttributes, AulaCreationAttributes> implemen
     deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "aula_numero_aula_key",
-        unique: true,
-        fields: [
-          { name: "numero_aula" },
-        ]
-      },
-      {
         name: "aula_pkey",
         unique: true,
         fields: [

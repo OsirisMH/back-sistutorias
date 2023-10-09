@@ -477,8 +477,7 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
     },
     username: {
       type: DataTypes.STRING(50),
-      allowNull: false,
-      unique: "usuario_username_key"
+      allowNull: false
     },
     password: {
       type: DataTypes.STRING(255),
@@ -487,13 +486,11 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
     correoElectronico: {
       type: DataTypes.STRING(100),
       allowNull: false,
-      unique: "usuario_correo_electronico_key",
       field: 'correo_electronico'
     },
     telefono: {
       type: DataTypes.STRING(10),
-      allowNull: true,
-      unique: "usuario_telefono_key"
+      allowNull: true
     },
     rolId: {
       type: DataTypes.INTEGER,
@@ -515,7 +512,6 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
         model: 'alumno',
         key: 'id'
       },
-      unique: "usuario_alumno_id_key",
       field: 'alumno_id'
     },
     maestroId: {
@@ -525,7 +521,6 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
         model: 'maestro',
         key: 'id'
       },
-      unique: "usuario_maestro_id_key",
       field: 'maestro_id'
     },
     habilitado: {
@@ -579,45 +574,10 @@ export class Usuario extends Model<UsuarioAttributes, UsuarioCreationAttributes>
     deletedAt: 'borradoLogico',
     indexes: [
       {
-        name: "usuario_alumno_id_key",
-        unique: true,
-        fields: [
-          { name: "alumno_id" },
-        ]
-      },
-      {
-        name: "usuario_correo_electronico_key",
-        unique: true,
-        fields: [
-          { name: "correo_electronico" },
-        ]
-      },
-      {
-        name: "usuario_maestro_id_key",
-        unique: true,
-        fields: [
-          { name: "maestro_id" },
-        ]
-      },
-      {
         name: "usuario_pkey",
         unique: true,
         fields: [
           { name: "id" },
-        ]
-      },
-      {
-        name: "usuario_telefono_key",
-        unique: true,
-        fields: [
-          { name: "telefono" },
-        ]
-      },
-      {
-        name: "usuario_username_key",
-        unique: true,
-        fields: [
-          { name: "username" },
         ]
       },
     ]

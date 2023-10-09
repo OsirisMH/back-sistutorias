@@ -28,7 +28,6 @@ export type AsesorCreationAttributes = Optional<AsesorAttributes, AsesorOptional
 
 export class Asesor extends Model<AsesorAttributes, AsesorCreationAttributes> implements AsesorAttributes {
   alumnoId!: number;
-  usuarioId?: number;
   horarioLunes?: any[];
   horarioMartes?: any[];
   horarioMiercoles?: any[];
@@ -172,13 +171,6 @@ export class Asesor extends Model<AsesorAttributes, AsesorCreationAttributes> im
         unique: true,
         fields: [
           { name: "alumno_id" },
-        ]
-      },
-      {
-        name: "asesor_usuario_id_key",
-        unique: true,
-        fields: [
-          { name: "usuario_id" },
         ]
       },
     ]

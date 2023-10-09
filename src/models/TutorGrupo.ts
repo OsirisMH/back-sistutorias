@@ -77,7 +77,6 @@ export class TutorGrupo extends Model<TutorGrupoAttributes, TutorGrupoCreationAt
         model: 'grupo_academico',
         key: 'id'
       },
-      unique: "tutor_grupo_grupo_academico_id_key",
       field: 'grupo_academico_id'
     },
     habilitado: {
@@ -129,13 +128,6 @@ export class TutorGrupo extends Model<TutorGrupoAttributes, TutorGrupoCreationAt
     updatedAt: 'fechaModificacion',
     deletedAt: 'borradoLogico',
     indexes: [
-      {
-        name: "tutor_grupo_grupo_academico_id_key",
-        unique: true,
-        fields: [
-          { name: "grupo_academico_id" },
-        ]
-      },
       {
         name: "tutor_grupo_pkey",
         unique: true,

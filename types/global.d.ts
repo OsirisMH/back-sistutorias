@@ -1,4 +1,4 @@
-import consoleLogger from './utils/logger';
+import consoleLogger from '../src/utils/logger';
 
 declare global {
   var logger = consoleLogger;

@@ -5,7 +5,7 @@ import type { Calificacion, CalificacionId } from './Calificacion';
 import type { Carrera, CarreraId } from './Carrera';
 import type { DetalleAlumno, DetalleAlumnoCreationAttributes, DetalleAlumnoId } from './DetalleAlumno';
 import type { GrupoAcademico, GrupoAcademicoId } from './GrupoAcademico';
-import type { Usuario, UsuarioCreationAttributes, UsuarioId } from './Usuario';
+import type { Usuario, UsuarioId } from './Usuario';
 
 export interface AlumnoAttributes {
   id: number;
@@ -71,11 +71,18 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
   getDetalleAlumno!: Sequelize.HasOneGetAssociationMixin<DetalleAlumno>;
   setDetalleAlumno!: Sequelize.HasOneSetAssociationMixin<DetalleAlumno, DetalleAlumnoId>;
   createDetalleAlumno!: Sequelize.HasOneCreateAssociationMixin<DetalleAlumno>;
-  // Alumno hasOne Usuario via alumnoId
-  usuario!: Usuario;
-  getUsuario!: Sequelize.HasOneGetAssociationMixin<Usuario>;
-  setUsuario!: Sequelize.HasOneSetAssociationMixin<Usuario, UsuarioId>;
-  createUsuario!: Sequelize.HasOneCreateAssociationMixin<Usuario>;
+  // Alumno hasMany Usuario via alumnoId
+  usuarios!: Usuario[];
+  getUsuarios!: Sequelize.HasManyGetAssociationsMixin<Usuario>;
+  setUsuarios!: Sequelize.HasManySetAssociationsMixin<Usuario, UsuarioId>;
+  addUsuario!: Sequelize.HasManyAddAssociationMixin<Usuario, UsuarioId>;
+  addUsuarios!: Sequelize.HasManyAddAssociationsMixin<Usuario, UsuarioId>;
+  createUsuario!: Sequelize.HasManyCreateAssociationMixin<Usuario>;
+  removeUsuario!: Sequelize.HasManyRemoveAssociationMixin<Usuario, UsuarioId>;
+  removeUsuarios!: Sequelize.HasManyRemoveAssociationsMixin<Usuario, UsuarioId>;
+  hasUsuario!: Sequelize.HasManyHasAssociationMixin<Usuario, UsuarioId>;
+  hasUsuarios!: Sequelize.HasManyHasAssociationsMixin<Usuario, UsuarioId>;
+  countUsuarios!: Sequelize.HasManyCountAssociationsMixin;
   // Alumno belongsTo Carrera via carreraId
   carrera!: Carrera;
   getCarrera!: Sequelize.BelongsToGetAssociationMixin<Carrera>;
@@ -154,7 +161,6 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
     correoElectronico: {
       type: DataTypes.STRING(100),
       allowNull: true,
-      unique: "alumno_correo_electronico_key",
       field: 'correo_electronico'
     },
     habilitado: {
@@ -206,13 +212,6 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
     updatedAt: 'fechaModificacion',
     deletedAt: 'borradoLogico',
     indexes: [
-      {
-        name: "alumno_correo_electronico_key",
-        unique: true,
-        fields: [
-          { name: "correo_electronico" },
-        ]
-      },
       {
         name: "alumno_numero_cuenta_key",
         unique: true,

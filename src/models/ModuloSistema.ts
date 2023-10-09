@@ -86,8 +86,7 @@ export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaC
     },
     nombre: {
       type: DataTypes.STRING(50),
-      allowNull: false,
-      unique: "modulo_sistema_nombre_key"
+      allowNull: false
     },
     ruta: {
       type: DataTypes.TEXT,
@@ -158,13 +157,6 @@ export class ModuloSistema extends Model<ModuloSistemaAttributes, ModuloSistemaC
     updatedAt: 'fechaModificacion',
     deletedAt: 'borradoLogico',
     indexes: [
-      {
-        name: "modulo_sistema_nombre_key",
-        unique: true,
-        fields: [
-          { name: "nombre" },
-        ]
-      },
       {
         name: "modulo_sistema_pkey",
         unique: true,

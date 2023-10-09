@@ -228,8 +228,9 @@ export const crearUsuario = async (req: Request, res: Response, next: NextFuncti
     }
 
     await db.Usuario.create(usuarioCreacion);    
-    bienvenidaUsuario(correoElectronico, username);
+    const fueEnviado = await bienvenidaUsuario(correoElectronico, username);
 
+    if (!fueEnviado) return res.status(201).send({ ok: false, mensaje: 'Usuario creado correctamente, el correo de bienvenida no pudo ser enviado' });
     return res.status(201).send({ ok: true, mensaje: 'Usuario creado correctamente' });
   } catch (error: any) {
     logger.debug(error);

@@ -2,15 +2,15 @@
   "name": "sistutorias_service",
   "version": "1.0.0",
   "description": "Servicio para la administración de tutorías",
-  "main": "app.ts",
+  "main": "./src/app.ts",
   "engines": {
     "node": "18.x.x"
   },
   "scripts": {
     "tsc": "tsc",
-    "dev": "ts-node-dev ./app.ts",
+    "dev": "ts-node-dev ./src/app.ts",
     "build": "tsc -p .",
-    "start": "node ./dist/app.js",
+    "start": "node ./dist/src/app.js",
     "models": "node config/sequelize-auto.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -45,7 +45,8 @@
     "sequelize": "^6.33.0",
     "sequelize-auto": "^0.8.8",
     "sequelize-typescript": "^2.1.5",
-    "winston": "^3.10.0"
+    "winston": "^3.10.0",
+    "yargs": "^17.7.2"
   },
   "devDependencies": {
     "@types/bcrypt": "^5.0.0",
@@ -56,6 +57,7 @@
     "@types/multer": "^1.4.7",
     "@types/node": "^20.6.0",
     "@types/nodemailer": "^6.4.10",
+    "@types/yargs": "^17.0.28",
     "@typescript-eslint/eslint-plugin": "^6.7.0",
     "@typescript-eslint/parser": "^6.7.0",
     "eslint": "^8.49.0",
