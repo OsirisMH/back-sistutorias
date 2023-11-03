@@ -1,4 +1,5 @@
 import chalk from 'chalk';
+import nodemailer from 'nodemailer';
 
 import { log } from './logger';
 import Servidor from '../models/Servidor';
@@ -10,6 +11,16 @@ interface EnviarCorreo {
   attachments?: any[];
 }
 
+export const mailer = nodemailer.createTransport({
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true,
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
+
 export const enviarCorreo = async ({ destinatario, asunto, html, attachments }: EnviarCorreo) => {
   const info = await new Promise((resolve, reject) => {
     Servidor.mailer.sendMail({
@@ -20,12 +31,12 @@ export const enviarCorreo = async ({ destinatario, asunto, html, attachments }: 
       attachments
     }, (error, info) => {
       if (error) {
-        log(true, `Error al enviar correo a ${destinatario}`, error);
+        log({ isError: true, title: 'EnviarCorreo', descripcion: error.message, objeto: error });
         logger.error(`Error al enviar correo a ${chalk.bold(destinatario)}`);
 
         reject(error);
       } else {
-        log(false, 'EnviarCorreo', `Correo enviado a ${destinatario}`);
+        log({ isError: false, title: 'EnviarCorreo', descripcion: 'Correo enviado', objeto: info });
         logger.info(`Correo enviado a ${chalk.bold(destinatario)}`);
 
         resolve(info);

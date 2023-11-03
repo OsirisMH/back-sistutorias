@@ -14,8 +14,8 @@ export interface AlumnoAttributes {
   apellido: string;
   grupoAcademicoId: number;
   carreraId: number;
-  anioIngreso: number;
-  anioCulminacion: number;
+  fechaIngreso: string;
+  fechaCulminacion: string;
   telefono?: string;
   correoElectronico?: string;
   habilitado: boolean;
@@ -38,8 +38,8 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
   apellido!: string;
   grupoAcademicoId!: number;
   carreraId!: number;
-  anioIngreso!: number;
-  anioCulminacion!: number;
+  fechaIngreso!: string;
+  fechaCulminacion!: string;
   telefono?: string;
   correoElectronico?: string;
   habilitado!: boolean;
@@ -144,15 +144,15 @@ export class Alumno extends Model<AlumnoAttributes, AlumnoCreationAttributes> im
       },
       field: 'carrera_id'
     },
-    anioIngreso: {
-      type: DataTypes.SMALLINT,
+    fechaIngreso: {
+      type: DataTypes.DATEONLY,
       allowNull: false,
-      field: 'anio_ingreso'
+      field: 'fecha_ingreso'
     },
-    anioCulminacion: {
-      type: DataTypes.SMALLINT,
+    fechaCulminacion: {
+      type: DataTypes.DATEONLY,
       allowNull: false,
-      field: 'anio_culminacion'
+      field: 'fecha_culminacion'
     },
     telefono: {
       type: DataTypes.STRING(15),

@@ -1,21 +1,25 @@
 import express, { Application } from 'express';
-import { rateLimit } from 'express-rate-limit';
-import { NetworkInterfaceInfo, networkInterfaces } from 'os';
 import { v2 as cloudinary } from 'cloudinary';
-import cors from 'cors';
-import nodemailer from 'nodemailer';
+import { Transporter } from 'nodemailer';
 import chalk from 'chalk';
+import compression from 'compression';
+import helmet from 'helmet';
+import morgan from 'morgan';
 
-import healthRoutes from '../routes/health';
+import alumnoRoutes  from '../routes/alumno';
+import escuelaRoutes from '../routes/escuela';
+import healthRoutes  from '../routes/health';
 import sessionRoutes from '../routes/auth';
-import userRoutes from '../routes/usuario';
-import alumnoRoutes from '../routes/alumno';
+import userRoutes    from '../routes/usuario';
 
 import sequelize from '../database/conexion';
 import { initModels } from './init-models';
 
-import { manejadorError, httpLogger } from '../middlewares';
-import { log } from '../utils/logger';
+import { manejadorError } from '../middlewares';
+
+import { rateLimitConfig, corsConfig } from '../config/servidor';
+import { obtenerIpLocal } from '../utils/funciones';
+import { mailer } from '../utils/mailer';
 
 import { Environment } from '../interfaces';
 
@@ -23,18 +27,20 @@ export const db = { ...initModels(sequelize) };
 
 class Servidor {
   private app: Application;
-  private port: string;
   private env: Environment | string;
   private errors: any[] = [];
+  private estatusServicios = { baseDeDatos: false, mail: false }
+  private port: string;
 
-  private apiPaths = {
+  private rutas = {
     auth: '/api/v1/auth',
     usuarios: '/api/v1/usuarios',
     alumnos: '/api/v1/alumnos',
     health: '/health',
+    escuela: '/api/v1/escuela',
   }
 
-  static mailer: nodemailer.Transporter;
+  static mailer: Transporter;
 
   constructor() {
     this.app = express();
@@ -44,22 +50,22 @@ class Servidor {
 
   public async init() {
     try {
-      /** Inicializar la base de datos */
-      logger.log({ level: 'server', message: `🌍 Entorno de ejecución => ${chalk.bold(this.env)}` });
-
+      /** Método para inicializar el servidor */
+      await Promise.all([
+        this.initializeDatabase(),
+        this.initializeMailService(),
+      ])
       cloudinary.config({ 
         cloud_name: process.env.CLOUDINARY_NAME, 
         api_key: process.env.CLOUDINARY_API_KEY, 
         api_secret: process.env.CLOUDINARY_API_SECRET 
       });
-      
-      /** Método para inicializar el servidor */
-      await Promise.all([
-        this.dbConnection(),
-        this.initializeEmailService(),
-      ])
+
       this.middlewares();
       this.routes();
+
+      // Middleware para cachar errores y generar el log
+      this.app.use(manejadorError);
   
       /** Iniciar el servidor */
       this.listen();
@@ -68,92 +74,66 @@ class Servidor {
     }
   }
 
-  private async dbConnection() {
+  private async initializeDatabase() {
     try {
       await sequelize.authenticate();
-      logger.log({level: 'server', message: `🔍 Conexión a base de datos ✅ Exitosa`});
-      log(false, 'Se ha realizado la conexión a la base de datos con éxito')
+      this.estatusServicios.baseDeDatos = true;
     } catch (error: any) {
-      log(true, 'Conexión a base de datos', error);
-      logger.log({level: 'error', message: `🔍 Conexión a base de datos: ❌ Fallida`});
-      this.errors.push(error);
+      throw new Error(error);
     }
   }
 
-  private async initializeEmailService() {
+  private async initializeMailService() {
     try {
       // Configurar el servicio de email
-      Servidor.mailer = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 465,
-        secure: true,
-        auth: {
-          user: process.env.EMAIL_USER,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
+      Servidor.mailer = mailer;
 
       // Verificar el servicio de email
       await Servidor.mailer.verify();
 
-      logger.log({level: 'server', message: `📧 Servicio de email: ✅ Listo`});
+      // Registrar el estatus del servicio de email
+      this.estatusServicios.mail = true;
     } catch (error: any) {
-      logger.log({level: 'error', message: `📧 Servicio de email: ❌ Fallido`});
-      log(true, 'Servicio de email', error)
+      this.estatusServicios.mail = false;
     }
   }
 
   private middlewares() {
+    // HTTP Logger
+    this.app.use(morgan('dev'));
+    
+    // Rate limiter
+    this.app.use(rateLimitConfig);
+
     // CORS
-    this.app.use(cors({
-      origin: process.env.CORS_ORIGIN,
-      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
-      credentials: true,
+    this.app.use(corsConfig);
+
+    // Helmet
+    this.app.use(helmet({
+      strictTransportSecurity: { // HSTS
+        maxAge: 31536000, // 1 año
+        includeSubDomains: false,
+        preload: true,
+      },
     }));
+
     // Lectura del body
     this.app.use(express.json());
+
+    // Compresión
+    this.app.use(compression());
+
     // Carpeta pública
-    this.app.use(express.static('public'));
-    // HTTP Logger
-    this.app.use(httpLogger);
-    // Rate limiter
-    this.app.use(rateLimit({
-      windowMs: 15 * 60 * 1000, // 15 minutos
-      max: 100, // 100 peticiones
-    }));
+    // this.app.use(express.static('public'));
   }
 
   private routes() {
     // Rutas de la aplicación
-    this.app.use(this.apiPaths.health, healthRoutes);
-    this.app.use(this.apiPaths.auth, sessionRoutes);
-    this.app.use(this.apiPaths.usuarios, userRoutes);
-    this.app.use(this.apiPaths.alumnos, alumnoRoutes);
-
-    // Middleware para cachar errores y generar el log
-    this.app.use(manejadorError);
-  }
-
-  private getLocalIp() {
-    const nets: NodeJS.Dict<NetworkInterfaceInfo[]> = networkInterfaces();
-    const results = Object.create(null);
-  
-    for (const name of Object.keys(nets)) {
-      for (const net of nets[name]!) {
-        const familyV4Value = typeof net.family === 'string' ? 'IPv4' : 4;
-        if (net.family === familyV4Value && !net.internal) {
-          if (!results[name]) {
-            results[name] = [];
-          }
-          results[name].push(net.address);
-        }
-      }
-    }
-  
-    if (process.platform === 'darwin') {
-      return results.en0[0];
-    }
+    this.app.use(this.rutas.health, healthRoutes);
+    this.app.use(this.rutas.auth, sessionRoutes);
+    this.app.use(this.rutas.usuarios, userRoutes);
+    this.app.use(this.rutas.alumnos, alumnoRoutes);
+    this.app.use(this.rutas.escuela, escuelaRoutes);
   }
 
   public listen() {
@@ -162,8 +142,18 @@ class Servidor {
     }
 
     this.app.listen(this.port, () => {
-      const localIp = this.getLocalIp();
-      logger.log({ level: 'server', message: `🚀 Servidor corriendo en ${chalk.bold(`http://${localIp}:${this.port}`)}` });
+      logger.server(`🌍 Entorno de ejecución => ${chalk.bold(this.env)}`);
+      
+      if (this.env === Environment.DEVELOPMENT) {
+        const localIp = obtenerIpLocal();
+        logger.server(`🚀 Servidor corriendo sobre => ${chalk.bold(`http://${localIp}:${this.port}`)}`);
+      } else {
+        logger.log({ level: 'server', message: `🚀 Servidor corriendo sobre puerto ${chalk.bold(this.port)}` });
+      }
+
+      Object.entries(this.estatusServicios).forEach(([servicio, estatus]) => {
+        logger.server(`${estatus ? chalk.green('✅') : chalk.red('❌')} Servicio de ${chalk.bold(servicio.replace(/([A-Z])/g, ' $1').trim().toLowerCase())}`);
+      });
     })
   }
 }

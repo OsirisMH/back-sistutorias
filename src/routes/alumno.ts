@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import {
-  obtenerListadoAlumnos,
+  obtenerListadoAlumnos, registrarAlumno,
 } from '../controllers/alumnos';
 
-import { verificarToken } from '../middlewares';
-import { handleFile } from '../utils/multer';
+import { camposControl, verificarToken } from '../middlewares';
 
 const router = Router();
 
 router.get('/listado', verificarToken, obtenerListadoAlumnos);
+router.post('/', verificarToken, camposControl, registrarAlumno);
 
 export default router;

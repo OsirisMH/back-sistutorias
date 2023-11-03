@@ -4,6 +4,7 @@ import { validarJWT } from '../utils/jwt'
 import { RequestWithSession } from '../interfaces';
 import { ERROR_INTERNO } from '../config/mensajes';
 import { log } from '../utils/logger';
+import createHttpError from 'http-errors';
 
 export function verificarToken(req: RequestWithSession, res: Response, next: NextFunction) {
   try {
@@ -12,20 +13,17 @@ export function verificarToken(req: RequestWithSession, res: Response, next: Nex
 
     if (method === 'OPTIONS') return next();
 
-    if (!apiToken) return res.status(403).send({ ok: false, mensaje: 'No se ha proporcionado un token.' });
+    if (!apiToken) return next(createHttpError(403, 'Token no proporcionado.'));
 
     const resultado = validarJWT(apiToken);
 
-    if (!resultado) return res.status(403).send({ ok: false, mensaje: 'Token inválido.' });
+    if (!resultado) return next(createHttpError(403, 'Token inválido.'));
 
     req.sesion = resultado;
     if (resultado) return next();
-    
-    logger.error('Error al verificar token.');
-    return res.status(500).send({ ok: false, mensaje: ERROR_INTERNO });
+
+    next(createHttpError(500, ERROR_INTERNO));
   } catch (error: any) {
-    logger.error(error.toString());
-    log(true, 'Error al verificar token.', error.toString());
-    return res.status(500).send({ ok: false, mensaje: ERROR_INTERNO });
+    next(createHttpError(500, ERROR_INTERNO))
   }
 }

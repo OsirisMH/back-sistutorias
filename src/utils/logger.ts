@@ -8,6 +8,13 @@ interface ServerLogger extends Logger {
   server: (message: string) => void;
 };
 
+interface LogOptions {
+  isError: boolean;
+  title: string;
+  descripcion?: string;
+  objeto?: any;
+};
+
 const dateFormat = (date: Date, formatString: string) => dateFnsFormat(date, formatString, { locale: es });
 
 const color: Record<string, chalk.Chalk> = {
@@ -43,11 +50,15 @@ export const fileFormat = format.printf(({ level, message, timestamp, objeto }) 
   return mensaje.join(' ');
 });
 
-export const log = (isError: boolean, descripcion: string, objeto?: any) => {
-  const fecha = new Date();
+export const log = ({
+  isError, title, descripcion, objeto,
+}: LogOptions) => {
+  const fechaArchivo = new Date();
+  const fechaCarpeta = dateFormat(fechaArchivo, 'MMMM-yyyy')
   const level = isError ? 'error' : 'info';
-  const ruta = `./logs/${dateFormat(fecha, 'MMMM-yyyy')}/${isError ? 'errors' : 'info'}/`;
-  const archivo = `${ruta}${dateFormat(fecha, 'dd-MM-yyyy')}.log`;
+  const ruta = `./logs/${isError ? 'errors' : 'info'}/${fechaCarpeta}/`;
+  const archivo = `${ruta}${fechaArchivo}.log`;
+  const message = `${title} - ${descripcion ? `${descripcion}` : ''}`;
 
   sync(ruta);
 
@@ -55,7 +66,7 @@ export const log = (isError: boolean, descripcion: string, objeto?: any) => {
     level,
     format: format.combine(
       format.timestamp(),
-      format.json()
+      format.json(),
     ),
     transports: [
       new transports.File({
@@ -63,13 +74,13 @@ export const log = (isError: boolean, descripcion: string, objeto?: any) => {
         level,
         format: format.combine(
           format.timestamp(),
-          fileFormat
+          fileFormat,
         ),
       }),
     ],
   });
 
-  fileLogger.log({level, message: descripcion, objeto});
+  fileLogger.log({ level, message, objeto });
 };
 
 const consoleLogger = createLogger({

@@ -3,6 +3,29 @@ INSERT INTO modulo_sistema (nombre, ruta, usuario_registro_id) VALUES ('DASHBOAR
 INSERT INTO modulo_sistema (nombre, ruta, usuario_registro_id) VALUES ('ACTIVIDADES', NULL, 1);
 INSERT INTO modulo_sistema (nombre, ruta, usuario_registro_id) VALUES ('CATÁLOGOS', NULL, 1);
 
+-- Aulas
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (1, 1, 2, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (2, 1, 2, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (3, 1, 2, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (4, 1, 2, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (5, 1, 2, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (6, 1, 3, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (7, 1, 3, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (8, 1, 3, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (9, 1, 3, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (10, 2, 2, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (11, 2, 2, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (12, 2, 2, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (13, 1, 1, 30, 1);
+INSERT INTO aula (numero_aula, modulo, piso, capacidad, usuario_registro_id) VALUES (14, 1, 1, 30, 1);
+
+-- Grupos
+INSERT INTO grupo_academico (numero_grupo, grado, turno, carrera_id, aula_id, usuario_registro_id) VALUES (1, 1, 'M', 1, 10, 1);
+INSERT INTO grupo_academico (numero_grupo, grado, turno, carrera_id, aula_id, usuario_registro_id) VALUES (1, 2, 'V', 1, 10, 1);
+INSERT INTO grupo_academico (numero_grupo, grado, turno, carrera_id, aula_id, usuario_registro_id) VALUES (1, 3, 'M', 1, 11, 1);
+INSERT INTO grupo_academico (numero_grupo, grado, turno, carrera_id, aula_id, usuario_registro_id) VALUES (1, 4, 'V', 1, 11, 1);
+INSERT INTO grupo_academico (numero_grupo, grado, turno, carrera_id, aula_id, usuario_registro_id) VALUES (1, 5, 'V', 1, 12, 1);
+
 -- Función para actualizar los permisos del administrador
 CREATE OR REPLACE FUNCTION fn_actualizar_permisos_admin()
   RETURNS TRIGGER AS $$
