@@ -37,6 +37,6 @@ export const camposControl = async (req: RequestWithSession, res: Response, next
     }
     next();
   } catch (error) {
-    return res.status(500).send({ ok: false, mensaje: 'Error al validar el token.', error });
+    return res.status(500).json({ ok: false, mensaje: 'Error al validar el token.', error });
   }
 };

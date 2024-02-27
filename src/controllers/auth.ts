@@ -72,14 +72,11 @@ export const iniciarSesion = async (req: Request, res: Response, next: NextFunct
 
       if (isMatch) {
         const token = generarJWT({ usuario });
-        return res.status(200).send({ ok: true, usuario, token });
+        return res.status(200).json({ usuario, token });
       }
     }
 
-    return res.status(401).send({
-      ok: false,
-      mensaje: CREDENCIALES_INVALIDAS
-    });
+    return res.status(401).json({ mensaje: CREDENCIALES_INVALIDAS });
   } catch (error: any) {
     res.locals.title = 'Iniciar sesión';
     res.statusCode = 500;
@@ -137,13 +134,13 @@ export const validarSesion = async (req: RequestWithSession, res: Response, next
     });
 
     if (!usuarioBD) {
-      return res.status(401).send({
+      return res.status(401).json({
         ok: false,
         mensaje: CREDENCIALES_INVALIDAS
       });
     }
 
-    return res.status(200).send({
+    return res.status(200).json({
       ok: true,
       usuario: usuarioBD.toJSON(),
       token: generarJWT({ usuario: usuarioBD.toJSON() }),

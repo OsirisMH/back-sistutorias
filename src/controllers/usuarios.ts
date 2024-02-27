@@ -49,7 +49,7 @@ export const obtenerUsuarios = async (req: Request, res: Response, next: NextFun
       ]
     });
   
-    return res.status(200).send({ ok: true, usuarios });
+    return res.status(200).json(usuarios);
   } catch (error: any) {
     res.locals.title = 'Obtención de usuarios';
     res.statusCode = 500;
@@ -120,7 +120,7 @@ export const obtenerListadoUsuarios = async (req: Request, res: Response, next: 
       }
     });
   
-    return res.status(200).send({ ok: true, ...usuarios });
+    return res.status(200).json({ ok: true, ...usuarios });
   } catch (error: any) {
     res.locals.title = 'Obtención de lista de usuarios';
     res.statusCode = 500;
@@ -174,7 +174,7 @@ export const obtenerUsuarioPorId = async (req: Request, res: Response, next: Nex
       nest: true,
     });
   
-    return res.status(200).send({ ok: true, ...usuario });
+    return res.status(200).json({ ok: true, ...usuario });
   } catch (error: any) {
     res.locals.title = 'Obtención de un usuario por su id';
     res.statusCode = 500;
@@ -198,11 +198,11 @@ export const crearUsuario = async (req: Request, res: Response, next: NextFuncti
     const usuarioConflicto = await db.Usuario.findOne({ where: { username, correoElectronico }, raw: true });
     
     if (usuarioConflicto?.username === username) {
-      return res.status(409).send({ ok: false, mensaje: 'Username no disponible, por favor utilice otro' });
+      return res.status(409).json({ ok: false, mensaje: 'Username no disponible, por favor utilice otro' });
     }
 
     if (usuarioConflicto?.correoElectronico === correoElectronico) {
-      return res.status(409).send({ ok: false, mensaje: 'Correo electrónico no disponible, por favor utilice otro' });
+      return res.status(409).json({ ok: false, mensaje: 'Correo electrónico no disponible, por favor utilice otro' });
     }
 
     const saltRounds = parseInt(process.env.SALT_ROUNDS!, 10);
@@ -230,8 +230,8 @@ export const crearUsuario = async (req: Request, res: Response, next: NextFuncti
     await db.Usuario.create(usuarioCreacion);    
     const fueEnviado = await bienvenidaUsuario(correoElectronico, username);
 
-    if (!fueEnviado) return res.status(201).send({ ok: false, mensaje: 'Usuario creado correctamente, el correo de bienvenida no pudo ser enviado' });
-    return res.status(201).send({ ok: true, mensaje: 'Usuario creado correctamente' });
+    if (!fueEnviado) return res.status(201).json({ ok: false, mensaje: 'Usuario creado correctamente, el correo de bienvenida no pudo ser enviado' });
+    return res.status(201).json({ ok: true, mensaje: 'Usuario creado correctamente' });
   } catch (error: any) {
     logger.debug(error);
     res.locals.title = 'Creación de usuario';
@@ -272,7 +272,7 @@ export const actualizarUsuario = async (req: Request, res: Response, next: NextF
     }    
 
     const usuarioConflicto = await db.Usuario.findOne({ where: { username } });
-    if (usuarioConflicto) return res.status(409).send({ ok: false, mensaje: 'Username no disponible, por favor utilice otro' });
+    if (usuarioConflicto) return res.status(409).json({ ok: false, mensaje: 'Username no disponible, por favor utilice otro' });
 
     if (imagen) {
       const cloudianryResp = await cloudinary.uploader.upload(
@@ -284,7 +284,7 @@ export const actualizarUsuario = async (req: Request, res: Response, next: NextF
 
     await db.Usuario.update(usuarioModificado, { where: { id } });
 
-    return res.status(201).send({ ok: true });
+    return res.status(201).json({ ok: true });
   } catch (error: any) {
     res.locals.title = 'Actualización de usuario';
     res.statusCode = 500;
@@ -301,9 +301,9 @@ export const eliminarUsuario = async (req: Request, res: Response, next: NextFun
 
     if (id) await db.Usuario.destroy({ where: { id } });
     else if (listaId) await db.Usuario.destroy({ where: { id: { [Op.in]: listaId.split(',') }}});
-    else return res.status(400).send({ ok: false, mensaje: 'No se proporcionó el elemento a eliminar' });
+    else return res.status(400).json({ ok: false, mensaje: 'No se proporcionó el elemento a eliminar' });
   
-    return res.status(201).send({ ok: true, mensaje: `Usuario ${id ? 'eliminado' : 'eliminados'} correctamente` });
+    return res.status(201).json({ ok: true, mensaje: `Usuario ${id ? 'eliminado' : 'eliminados'} correctamente` });
   } catch (error: any) {
     res.locals.title = 'Eliminación de usuario por id';
     res.statusCode = 500;
@@ -348,7 +348,7 @@ export const obtenerPersonasDisponibles = async (req: Request, res: Response, ne
 
     const [ alumnos, maestros ] = await Promise.all([alumnosBd, maestrosBd]);
   
-    return res.status(200).send({ ok: true, alumnos, maestros });
+    return res.status(200).json({ ok: true, alumnos, maestros });
   } catch (error: any) {
     res.locals.title = 'Obtención de alumnos y tutores que no cuenten con un usuario';
     res.statusCode = 500;

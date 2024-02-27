@@ -9,7 +9,7 @@ export const obtenerGrupos = async (req: Request, res: Response, next: NextFunct
       order: [['numeroGrupo', 'ASC'], ['grado', 'ASC']],
     });
   
-    return res.status(200).send({ ok: true, grupos });
+    return res.status(200).json({ ok: true, grupos });
   } catch (error: any) {
     res.locals.title = 'Obtención de lista de grupos';
     res.statusCode = 500;
@@ -24,7 +24,7 @@ export const obtenerCarreras = async (req: Request, res: Response, next: NextFun
       order: [['nombre', 'ASC']],
     });
   
-    return res.status(200).send({ ok: true, carreras });
+    return res.status(200).json({ ok: true, carreras });
   } catch (error: any) {
     res.locals.title = 'Obtención de lista de carreras';
     res.statusCode = 500;

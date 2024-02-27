@@ -63,7 +63,7 @@ export const obtenerListadoAlumnos = async (req: Request, res: Response, next: N
       },
     });
   
-    return res.status(200).send({ ok: true, ...alumnos });
+    return res.status(200).json(alumnos);
   } catch (error: any) {
     res.locals.title = 'Obtención de lista de usuarios';
     res.statusCode = 500;
@@ -135,7 +135,7 @@ export const registrarAlumno = async (req: Request, res: Response, next: NextFun
       }]
     });    
 
-    return res.status(201).send({ ok: true, mensaje: 'Alumno registrado exitosamente' });
+    return res.status(201).json({ mensaje: 'Alumno registrado exitosamente' });
   } catch (error: any) {
     res.locals.title = 'Creación de alumno';
     res.statusCode = 500;
