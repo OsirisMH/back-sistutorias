@@ -178,5 +178,15 @@ module.exports = {
     ],
     "use-isnan": "error",
     "valid-typeof": "off",
-  }
+  },
+  settings: {
+    'import/resolver': {
+      alias: {
+        map: [
+          ['@server', './src/models/Servidor.ts'],
+        ],
+        extensions: ['.ts', '.js', '.jsx', '.json'],
+      },
+    },
+  },
 };
