@@ -4,7 +4,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import bcrypt from 'bcrypt';
 import { sync as removeFile } from 'rimraf';
 
-import { db } from '@server';
+import { db } from '../models/Servidor';
 import { UsuarioCreacion } from '../interfaces/usuario.interface';
 import { bienvenidaUsuario } from '../utils/correos';
 import { ERROR_INTERNO } from '../config/mensajes';
